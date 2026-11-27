@@ -1,9 +1,30 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# PawFinder - Agent Instructions
 
-## This is NOT the Next.js you know
+## Project Goal
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+PawFinder is a web app for posting and finding missing cats and dogs.
+I am using this project to learn Next.js (App Router) and agentic development.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Tech Stack (Target)
 
-<!-- END:nextjs-agent-rules -->
+- Framework: Next.js (App Router, TypeScript, Tailwind CSS)
+- UI: Shadcn UI
+- Future additions (DO NOT install or configure until requested in PLAN.md):
+  - Database: PostgreSQL + Drizzle ORM
+  - Auth: Better Auth
+  - Images: ImageKit.io
+
+## Coding Rules
+
+- Always use the Next.js App Router (`app/` directory). Never use the Pages Router.
+- Default to React Server Components. Only add `"use client"` when interactivity (hooks, event handlers) is required.
+- Use Shadcn UI components before writing custom styled elements.
+- Keep code simple, readable, and modular. Avoid over-engineering.
+
+## Learning & Collaboration Rules
+
+- Check `PLAN.md` before starting any task. Only build what is in the **Current Milestone**.
+- Do not install new npm packages without asking me first.
+- After making changes, briefly explain:
+  1. Which files you created or edited.
+  2. Why a component is a Server Component vs. a Client Component (when relevant).
