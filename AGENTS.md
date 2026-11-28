@@ -25,6 +25,7 @@ I am using this project to learn Next.js (App Router) and agentic development.
 
 - Check `PLAN.md` before starting any task. Only build what is in the **Current Milestone**.
 - Do not install new npm packages without asking me first.
+- Keep `docs/DESCISIONS.md` updated whenever major architectural or design choices are made (only major decisions, not minor implementation details).
 - After making changes, briefly explain:
   1. Which files you created or edited.
   2. Why a component is a Server Component vs. a Client Component (when relevant).
