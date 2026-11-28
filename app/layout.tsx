@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
-import { PawPrint } from "lucide-react";
+import { PawPrint, Plus } from "lucide-react";
+
+import { PetsProvider } from "@/components/pets-provider";
+import { Button } from "@/components/ui/button";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,12 +38,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <PawPrint className="size-5 text-primary" />
               <span>PawFinder</span>
             </Link>
-            <span className="text-xs text-muted-foreground">
-              Community Pet Alerts
-            </span>
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/posts/new" />}
+            >
+              <Plus className="size-4" />
+              Report Missing Pet
+            </Button>
           </div>
         </header>
-        <div className="flex-1">{children}</div>
+        <div className="flex-1">
+          <PetsProvider>{children}</PetsProvider>
+        </div>
       </body>
     </html>
   );

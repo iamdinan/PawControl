@@ -1,6 +1,6 @@
 # PawFinder - Development Plan
 
-## Current Milestone: Milestone 0 (UI Prototype)
+## Current Milestone: Milestone 1 (Interactive UI)
 
 ### Milestone 0: UI-Only Prototype (Completed)
 
@@ -9,11 +9,11 @@
 - [x] Build Home Page (`app/page.tsx`) with a responsive grid of pet cards
 - [x] Build Pet Detail Page (`app/posts/[id]/page.tsx`) showing details and comments
 
-### Milestone 1: Interactive UI (No Backend Yet)
+### Milestone 1: Interactive UI (Completed)
 
-- [ ] Add a "Report Missing Pet" form page (`/posts/new`)
-- [ ] Add a "Mark as Found" button (local state/mocked)
-- [ ] Add species/status filter buttons on the home page
+- [x] Add a "Report Missing Pet" form page (`/posts/new`)
+- [x] Add a "Mark as Found" button (local state/mocked)
+- [x] Add species/status filter buttons on the home page
 
 ### Milestone 2: Database (PostgreSQL + Drizzle)
 

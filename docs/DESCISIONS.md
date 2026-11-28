@@ -11,3 +11,8 @@ Tracks major architectural and design choices made during development.
 3. **Shared `PetStatusBadge` (`components/pet-status-badge.tsx`)**: Extracted `missing`/`found` badge logic to avoid duplication between home cards and the detail page.
 4. **`Button` `render` prop for links**: Used `<Button nativeButton={false} render={<Link href="..." />} />` to match the `@base-ui/react` (`base-nova`) preset without nesting interactive HTML elements.
 5. **`generateStaticParams` + `<Suspense>` around `params`**: Pre-rendered known mock routes at build time and wrapped `await params` in `<Suspense>` inside `app/posts/[id]/page.tsx` so the static shell streams immediately under `cacheComponents: true`.
+
+## Milestone 1: Interactive UI
+
+1. **Shared `PetsProvider` context (`components/pets-provider.tsx`)**: Wrapped the app in a lightweight React Context initialized with `mockPets` so newly reported pets and "Mark as Found" updates persist across client navigation before Milestone 2 adds a database.
+2. **Client leaves inside Server Component pages**: Kept `app/page.tsx`, `app/posts/new/page.tsx`, and `app/posts/[id]/page.tsx` as Server Components, isolating `"use client"` to `PetListWithFilters`, `NewPetForm`, `PetDetailView`, and `PetsProvider`.

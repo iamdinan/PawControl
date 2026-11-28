@@ -1,5 +1,4 @@
-import { PetCard } from "@/components/pet-card";
-import { mockPets } from "@/data/mock-pets";
+import { PetListWithFilters } from "@/components/pet-list-with-filters";
 
 export default function HomePage() {
   return (
@@ -14,14 +13,7 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section
-        aria-label="Pet listings"
-        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        {mockPets.map((pet) => (
-          <PetCard key={pet.id} pet={pet} />
-        ))}
-      </section>
+      <PetListWithFilters />
     </main>
   );
 }
