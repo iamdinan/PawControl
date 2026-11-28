@@ -2,12 +2,12 @@
 
 ## Current Milestone: Milestone 0 (UI Prototype)
 
-### Milestone 0: UI-Only Prototype (In Progress)
+### Milestone 0: UI-Only Prototype (Completed)
 
-- [ ] Create `data/mock-pets.ts` with 4 sample missing pets and comments
-- [ ] Install Shadcn `card`, `badge`, and `button` components
-- [ ] Build Home Page (`app/page.tsx`) with a responsive grid of pet cards
-- [ ] Build Pet Detail Page (`app/posts/[id]/page.tsx`) showing details and comments
+- [x] Create `data/mock-pets.ts` with 4 sample missing pets and comments
+- [x] Install Shadcn `card`, `badge`, and `button` components
+- [x] Build Home Page (`app/page.tsx`) with a responsive grid of pet cards
+- [x] Build Pet Detail Page (`app/posts/[id]/page.tsx`) showing details and comments
 
 ### Milestone 1: Interactive UI (No Backend Yet)
 
