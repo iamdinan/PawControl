@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { usePets } from "@/components/pets-provider";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -21,40 +20,32 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { PetSpecies } from "@/data/mock-pets";
+import { createPost, type CreatePostState } from "@/src/app/actions/posts";
+
+const INITIAL_STATE: CreatePostState = {};
+
+const emptySubscribe = () => () => {};
+
+function useTodayIsoDate(): string {
+  return React.useSyncExternalStore(
+    emptySubscribe,
+    () => new Date().toLocaleDateString("en-CA"),
+    () => ""
+  );
+}
 
 /**
- * Client form for reporting a missing cat or dog (stored in client state for Milestone 1).
+ * Client form for reporting a missing cat or dog via the createPost Server Action.
  */
 export function NewPetForm() {
   const router = useRouter();
-  const { addPet } = usePets();
-
-  const [name, setName] = React.useState("");
-  const [species, setSpecies] = React.useState<PetSpecies>("dog");
-  const [breed, setBreed] = React.useState("");
-  const [color, setColor] = React.useState("");
-  const [lastSeenLocation, setLastSeenLocation] = React.useState("");
-  const [lastSeenDate, setLastSeenDate] = React.useState("");
-  const [description, setDescription] = React.useState("");
-  const [contactName, setContactName] = React.useState("");
+  const [state, formAction, isPending] = React.useActionState(
+    createPost,
+    INITIAL_STATE
+  );
+  const [species, setSpecies] = React.useState<"dog" | "cat">("dog");
   const [contactPhone, setContactPhone] = React.useState("");
-
-  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const created = addPet({
-      name: name.trim(),
-      species,
-      breed: breed.trim(),
-      color: color.trim(),
-      lastSeenLocation: lastSeenLocation.trim(),
-      lastSeenDate,
-      description: description.trim(),
-      contactName: contactName.trim(),
-      contactPhone: contactPhone.trim(),
-    });
-    router.push(`/posts/${created.id}`);
-  }
+  const maxDate = useTodayIsoDate();
 
   return (
     <Card>
@@ -65,21 +56,38 @@ export function NewPetForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form action={formAction} className="space-y-5">
+          {state.error && (
+            <div
+              role="alert"
+              className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              <p className="font-medium">Unable to submit:</p>
+              <p>{state.error}</p>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="pet-name">Pet Name</Label>
               <Input
                 id="pet-name"
+                name="petName"
                 required
+                defaultValue={state.values?.petName ?? ""}
+                aria-invalid={Boolean(state.fieldErrors?.petName?.length)}
                 placeholder="e.g. Bella"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
               />
+              {state.fieldErrors?.petName?.[0] && (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.petName[0]}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="pet-species">Species</Label>
+              <input type="hidden" name="species" value={species} />
               <Select
                 value={species}
                 onValueChange={(value) => {
@@ -96,67 +104,83 @@ export function NewPetForm() {
                   <SelectItem value="cat">Cat</SelectItem>
                 </SelectContent>
               </Select>
+              {state.fieldErrors?.species?.[0] && (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.species[0]}
+                </p>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="pet-breed">Breed</Label>
+              <Label htmlFor="pet-breed">Breed (optional)</Label>
               <Input
                 id="pet-breed"
-                required
+                name="breed"
+                defaultValue={state.values?.breed ?? ""}
+                aria-invalid={Boolean(state.fieldErrors?.breed?.length)}
                 placeholder="e.g. Labrador Mix"
-                value={breed}
-                onChange={(e) => setBreed(e.target.value)}
               />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="pet-color">Color / Markings</Label>
-              <Input
-                id="pet-color"
-                required
-                placeholder="e.g. Black with white paws"
-                value={color}
-                onChange={(e) => setColor(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="last-seen-location">Last Seen Location</Label>
-              <Input
-                id="last-seen-location"
-                required
-                placeholder="e.g. Elm Street Park"
-                value={lastSeenLocation}
-                onChange={(e) => setLastSeenLocation(e.target.value)}
-              />
+              {state.fieldErrors?.breed?.[0] && (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.breed[0]}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="last-seen-date">Last Seen Date</Label>
               <Input
                 id="last-seen-date"
+                name="lastSeenDate"
                 type="date"
+                max={maxDate || undefined}
+                defaultValue={state.values?.lastSeenDate ?? ""}
+                aria-invalid={Boolean(state.fieldErrors?.lastSeenDate?.length)}
                 required
-                value={lastSeenDate}
-                onChange={(e) => setLastSeenDate(e.target.value)}
               />
+              {state.fieldErrors?.lastSeenDate?.[0] && (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.lastSeenDate[0]}
+                </p>
+              )}
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="last-seen-location">Last Seen Location</Label>
+            <Input
+              id="last-seen-location"
+              name="lastSeenLocation"
+              required
+              defaultValue={state.values?.lastSeenLocation ?? ""}
+              aria-invalid={Boolean(state.fieldErrors?.lastSeenLocation?.length)}
+              placeholder="e.g. Elm Street Park"
+            />
+            {state.fieldErrors?.lastSeenLocation?.[0] && (
+              <p className="text-xs text-destructive">
+                {state.fieldErrors.lastSeenLocation[0]}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="pet-description">Description</Label>
             <Textarea
               id="pet-description"
+              name="description"
               required
               rows={4}
-              placeholder="Collar color, temperament, microchip status, or anything helpful..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              defaultValue={state.values?.description ?? ""}
+              aria-invalid={Boolean(state.fieldErrors?.description?.length)}
+              placeholder="Color/markings, collar color, temperament, microchip status..."
             />
+            {state.fieldErrors?.description?.[0] && (
+              <p className="text-xs text-destructive">
+                {state.fieldErrors.description[0]}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -164,23 +188,43 @@ export function NewPetForm() {
               <Label htmlFor="contact-name">Contact Name</Label>
               <Input
                 id="contact-name"
+                name="contactName"
                 required
-                placeholder="Your name"
-                value={contactName}
-                onChange={(e) => setContactName(e.target.value)}
+                defaultValue={state.values?.contactName ?? ""}
+                aria-invalid={Boolean(state.fieldErrors?.contactName?.length)}
+                placeholder="e.g. Maya Lin"
               />
+              {state.fieldErrors?.contactName?.[0] && (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.contactName[0]}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="contact-phone">Contact Phone</Label>
+              <Label htmlFor="contact-phone">Contact Phone (10 digits)</Label>
               <Input
                 id="contact-phone"
+                name="contactPhone"
                 type="tel"
+                inputMode="numeric"
+                pattern="\d{10}"
+                minLength={10}
+                maxLength={10}
                 required
-                placeholder="(555) 123-4567"
                 value={contactPhone}
-                onChange={(e) => setContactPhone(e.target.value)}
+                onChange={(e) =>
+                  setContactPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                }
+                title="Phone number must be exactly 10 digits (0-9 only)"
+                aria-invalid={Boolean(state.fieldErrors?.contactPhone?.length)}
+                placeholder="e.g. 5552348910"
               />
+              {state.fieldErrors?.contactPhone?.[0] && (
+                <p className="text-xs text-destructive">
+                  {state.fieldErrors.contactPhone[0]}
+                </p>
+              )}
             </div>
           </div>
 
@@ -188,11 +232,14 @@ export function NewPetForm() {
             <Button
               type="button"
               variant="outline"
+              disabled={isPending}
               onClick={() => router.push("/")}
             >
               Cancel
             </Button>
-            <Button type="submit">Post Missing Pet</Button>
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Posting..." : "Post Missing Pet"}
+            </Button>
           </div>
         </form>
       </CardContent>

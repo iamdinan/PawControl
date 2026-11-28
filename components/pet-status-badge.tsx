@@ -1,8 +1,8 @@
 import { Badge } from "@/components/ui/badge";
-import type { PetStatus } from "@/data/mock-pets";
+import type { Post } from "@/src/db/schema";
 
 interface PetStatusBadgeProps {
-  status: PetStatus;
+  status: Post["status"];
 }
 
 /**

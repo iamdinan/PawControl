@@ -1,14 +1,12 @@
-"use client";
+import Link from "next/link";
 
-import * as React from "react";
-import { PetCard } from "@/components/pet-card";
-import { usePets } from "@/components/pets-provider";
+import { PetCard, type PetWithCommentCount } from "@/components/pet-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { PetSpecies, PetStatus } from "@/data/mock-pets";
+import type { Post } from "@/src/db/schema";
 
-type SpeciesFilter = "all" | PetSpecies;
-type StatusFilter = "all" | PetStatus;
+export type SpeciesFilter = "all" | Post["species"];
+export type StatusFilter = "all" | Post["status"];
 
 const SPECIES_OPTIONS: { value: SpeciesFilter; label: string }[] = [
   { value: "all", label: "All Pets" },
@@ -22,27 +20,28 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: "found", label: "Found" },
 ];
 
+function buildFilterHref(species: SpeciesFilter, status: StatusFilter): string {
+  const params = new URLSearchParams();
+  if (species !== "all") params.set("species", species);
+  if (status !== "all") params.set("status", status);
+  const query = params.toString();
+  return query ? `/?${query}` : "/";
+}
+
+interface PetListWithFiltersProps {
+  pets: PetWithCommentCount[];
+  speciesFilter: SpeciesFilter;
+  statusFilter: StatusFilter;
+}
+
 /**
- * Interactive pet grid with species and status filter buttons.
+ * Server-rendered pet grid with URL searchParams filter links.
  */
-export function PetListWithFilters() {
-  const { pets } = usePets();
-  const [speciesFilter, setSpeciesFilter] =
-    React.useState<SpeciesFilter>("all");
-  const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all");
-
-  const filteredPets = React.useMemo(
-    () =>
-      pets.filter((pet) => {
-        const matchesSpecies =
-          speciesFilter === "all" || pet.species === speciesFilter;
-        const matchesStatus =
-          statusFilter === "all" || pet.status === statusFilter;
-        return matchesSpecies && matchesStatus;
-      }),
-    [pets, speciesFilter, statusFilter]
-  );
-
+export function PetListWithFilters({
+  pets,
+  speciesFilter,
+  statusFilter,
+}: PetListWithFiltersProps) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -56,7 +55,10 @@ export function PetListWithFilters() {
               key={option.value}
               size="sm"
               variant={speciesFilter === option.value ? "default" : "outline"}
-              onClick={() => setSpeciesFilter(option.value)}
+              nativeButton={false}
+              render={
+                <Link href={buildFilterHref(option.value, statusFilter)} />
+              }
             >
               {option.label}
             </Button>
@@ -73,7 +75,10 @@ export function PetListWithFilters() {
               key={option.value}
               size="sm"
               variant={statusFilter === option.value ? "default" : "outline"}
-              onClick={() => setStatusFilter(option.value)}
+              nativeButton={false}
+              render={
+                <Link href={buildFilterHref(speciesFilter, option.value)} />
+              }
             >
               {option.label}
             </Button>
@@ -81,7 +86,7 @@ export function PetListWithFilters() {
         </div>
       </div>
 
-      {filteredPets.length === 0 ? (
+      {pets.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             No pets match the selected filters.
@@ -92,7 +97,7 @@ export function PetListWithFilters() {
           aria-label="Pet listings"
           className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {filteredPets.map((pet) => (
+          {pets.map((pet) => (
             <PetCard key={pet.id} pet={pet} />
           ))}
         </section>

@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { desc, eq } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
+import { z } from "zod";
 
 import { PetDetailView } from "@/components/pet-detail-view";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { getPetById, mockPets } from "@/data/mock-pets";
-
-export function generateStaticParams() {
-  return mockPets.map((pet) => ({ id: pet.id }));
-}
+import { db } from "@/src/db";
+import { comments, posts } from "@/src/db/schema";
 
 export default function PetDetailPage({
   params,
@@ -47,7 +47,23 @@ async function PetDetailContent({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const initialPet = getPetById(id);
+  const parsedId = z.uuid().safeParse(id);
+  if (!parsedId.success) {
+    notFound();
+  }
 
-  return <PetDetailView id={id} initialPet={initialPet} />;
+  const post = await db.query.posts.findFirst({
+    where: eq(posts.id, parsedId.data),
+    with: {
+      comments: {
+        orderBy: [desc(comments.createdAt)],
+      },
+    },
+  });
+
+  if (!post) {
+    notFound();
+  }
+
+  return <PetDetailView post={post} />;
 }

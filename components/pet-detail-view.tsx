@@ -1,10 +1,10 @@
 "use client";
 
+import * as React from "react";
 import Image from "next/image";
-import { Calendar, CheckCircle2, MapPin, Phone, User } from "lucide-react";
+import { Calendar, CheckCircle2, MapPin, Phone } from "lucide-react";
 
 import { PetStatusBadge } from "@/components/pet-status-badge";
-import { usePets } from "@/components/pets-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,29 +14,62 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { PetPost } from "@/data/mock-pets";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  addComment,
+  markPostAsFound,
+  type AddCommentState,
+} from "@/src/app/actions/posts";
+import type { Comment, Post } from "@/src/db/schema";
 
 interface PetDetailViewProps {
-  id: string;
-  initialPet?: PetPost;
+  post: Post & { comments: Comment[] };
 }
 
-/**
- * Interactive pet detail view supporting local "Mark as Found" status updates.
- */
-export function PetDetailView({ id, initialPet }: PetDetailViewProps) {
-  const { pets, markAsFound } = usePets();
-  const pet = pets.find((item) => item.id === id) ?? initialPet;
+const INITIAL_COMMENT_STATE: AddCommentState = {};
 
-  if (!pet) {
-    return (
-      <Card>
-        <CardContent className="py-10 text-center text-sm text-muted-foreground">
-          Pet listing not found.
-        </CardContent>
-      </Card>
-    );
+/**
+ * Interactive pet detail view wired to Server Actions for status updates and comments.
+ */
+export function PetDetailView({ post }: PetDetailViewProps) {
+  const [isMarkingFound, startMarkFoundTransition] = React.useTransition();
+  const [markFoundError, setMarkFoundError] = React.useState<string | null>(
+    null
+  );
+
+  const boundAddComment = addComment.bind(null, post.id);
+  const [commentState, commentAction, isPostingComment] = React.useActionState(
+    boundAddComment,
+    INITIAL_COMMENT_STATE
+  );
+  const commentFormRef = React.useRef<HTMLFormElement>(null);
+
+  React.useEffect(() => {
+    if (commentState.success) {
+      commentFormRef.current?.reset();
+    }
+  }, [commentState]);
+
+  function handleMarkAsFound() {
+    setMarkFoundError(null);
+    startMarkFoundTransition(async () => {
+      const result = await markPostAsFound(post.id);
+      if (result.error) {
+        setMarkFoundError(result.error);
+      }
+    });
   }
+
+  const formattedLastSeenDate = new Date(post.lastSeenDate).toLocaleDateString(
+    "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }
+  );
 
   return (
     <>
@@ -44,8 +77,12 @@ export function PetDetailView({ id, initialPet }: PetDetailViewProps) {
         <div className="grid grid-cols-1 md:grid-cols-2">
           <div className="relative aspect-4/3 w-full bg-muted md:aspect-auto md:min-h-80">
             <Image
-              src={pet.imageUrl}
-              alt={`${pet.name}, a ${pet.breed}`}
+              src={post.imageUrl}
+              alt={
+                post.breed
+                  ? `${post.petName}, a ${post.breed}`
+                  : `${post.petName}, a ${post.species}`
+              }
               fill
               className="object-cover"
               priority
@@ -57,28 +94,24 @@ export function PetDetailView({ id, initialPet }: PetDetailViewProps) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-bold tracking-tight">
-                    {pet.name}
+                    {post.petName}
                   </h1>
                   <Badge variant="outline" className="capitalize">
-                    {pet.species}
+                    {post.species}
                   </Badge>
                 </div>
-                <PetStatusBadge status={pet.status} />
+                <PetStatusBadge status={post.status} />
               </div>
 
-              <div className="space-y-1 text-sm text-muted-foreground">
-                <p>
+              {post.breed && (
+                <p className="text-sm text-muted-foreground">
                   <span className="font-medium text-foreground">Breed:</span>{" "}
-                  {pet.breed}
+                  {post.breed}
                 </p>
-                <p>
-                  <span className="font-medium text-foreground">Color:</span>{" "}
-                  {pet.color}
-                </p>
-              </div>
+              )}
 
               <p className="text-sm leading-relaxed text-foreground/90">
-                {pet.description}
+                {post.description}
               </p>
 
               <div className="space-y-2 border-t pt-4 text-sm">
@@ -88,14 +121,14 @@ export function PetDetailView({ id, initialPet }: PetDetailViewProps) {
                     <strong className="font-medium text-foreground">
                       Last seen:
                     </strong>{" "}
-                    {pet.lastSeenLocation}
+                    {post.lastSeenLocation}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Calendar className="size-4 shrink-0 text-foreground" />
                   <span>
                     <strong className="font-medium text-foreground">Date:</strong>{" "}
-                    {pet.lastSeenDate}
+                    {formattedLastSeenDate}
                   </span>
                 </div>
               </div>
@@ -106,25 +139,29 @@ export function PetDetailView({ id, initialPet }: PetDetailViewProps) {
                 <p className="mb-2 font-medium text-foreground">
                   Contact Information
                 </p>
-                <div className="space-y-1 text-muted-foreground">
-                  <p className="flex items-center gap-2">
-                    <User className="size-4 shrink-0" />
-                    {pet.contactName}
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Phone className="size-4 shrink-0" />
-                    {pet.contactPhone}
-                  </p>
-                </div>
+                <p className="flex items-center gap-2 text-muted-foreground">
+                  <Phone className="size-4 shrink-0" />
+                  {post.contactInfo}
+                </p>
               </div>
 
-              {pet.status === "missing" && (
+              {markFoundError && (
+                <p
+                  role="alert"
+                  className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                >
+                  {markFoundError}
+                </p>
+              )}
+
+              {post.status === "missing" && (
                 <Button
                   className="w-full"
-                  onClick={() => markAsFound(pet.id)}
+                  disabled={isMarkingFound}
+                  onClick={handleMarkAsFound}
                 >
                   <CheckCircle2 className="size-4" />
-                  Mark as Found
+                  {isMarkingFound ? "Updating..." : "Mark as Found"}
                 </Button>
               )}
             </div>
@@ -132,20 +169,78 @@ export function PetDetailView({ id, initialPet }: PetDetailViewProps) {
         </div>
       </Card>
 
-      <section aria-label="Community comments" className="space-y-4">
+      <section aria-label="Community comments" className="space-y-6">
         <h2 className="text-xl font-semibold tracking-tight">
-          Sightings &amp; Comments ({pet.comments.length})
+          Sightings &amp; Comments ({post.comments.length})
         </h2>
 
-        {pet.comments.length === 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Add a Sighting or Comment</CardTitle>
+            <CardDescription>
+              Share any updates or sightings to help reunite {post.petName}.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form ref={commentFormRef} action={commentAction} className="space-y-4">
+              {commentState.error && (
+                <p
+                  role="alert"
+                  className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                >
+                  {commentState.error}
+                </p>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="comment-author">Your Name</Label>
+                <Input
+                  id="comment-author"
+                  name="authorName"
+                  required
+                  placeholder="e.g. Jordan Lee"
+                />
+                {commentState.fieldErrors?.authorName?.[0] && (
+                  <p className="text-xs text-destructive">
+                    {commentState.fieldErrors.authorName[0]}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="comment-content">Comment</Label>
+                <Textarea
+                  id="comment-content"
+                  name="content"
+                  required
+                  rows={3}
+                  placeholder="Share where and when you saw this pet..."
+                />
+                {commentState.fieldErrors?.content?.[0] && (
+                  <p className="text-xs text-destructive">
+                    {commentState.fieldErrors.content[0]}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex justify-end">
+                <Button type="submit" disabled={isPostingComment}>
+                  {isPostingComment ? "Posting..." : "Post Comment"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        {post.comments.length === 0 ? (
           <Card>
             <CardContent className="py-6 text-center text-sm text-muted-foreground">
-              No sightings or comments yet. Check back soon for updates.
+              No sightings or comments yet. Be the first to share an update.
             </CardContent>
           </Card>
         ) : (
           <div className="space-y-3">
-            {pet.comments.map((comment) => (
+            {post.comments.map((comment) => (
               <Card key={comment.id} size="sm">
                 <CardHeader>
                   <CardTitle>{comment.authorName}</CardTitle>

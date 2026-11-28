@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { PawPrint, Plus } from "lucide-react";
 
-import { PetsProvider } from "@/components/pets-provider";
 import { Button } from "@/components/ui/button";
 import "./globals.css";
 
@@ -48,9 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Button>
           </div>
         </header>
-        <div className="flex-1">
-          <PetsProvider>{children}</PetsProvider>
-        </div>
+        <div className="flex-1">{children}</div>
       </body>
     </html>
   );

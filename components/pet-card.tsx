@@ -14,22 +14,36 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { PetPost } from "@/data/mock-pets";
+import type { Post } from "@/src/db/schema";
+
+export type PetWithCommentCount = Post & {
+  comments: { id: string }[];
+};
 
 interface PetCardProps {
-  pet: PetPost;
+  pet: PetWithCommentCount;
 }
 
 /**
  * Summary card for a missing or found pet on the home page grid.
  */
 export function PetCard({ pet }: PetCardProps) {
+  const formattedDate = new Date(pet.lastSeenDate).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
   return (
     <Card className="flex flex-col justify-between">
       <div className="relative aspect-3/2 w-full overflow-hidden bg-muted">
         <Image
           src={pet.imageUrl}
-          alt={`${pet.name}, a ${pet.breed}`}
+          alt={
+            pet.breed
+              ? `${pet.petName}, a ${pet.breed}`
+              : `${pet.petName}, a ${pet.species}`
+          }
           fill
           className="object-cover"
         />
@@ -37,12 +51,12 @@ export function PetCard({ pet }: PetCardProps) {
 
       <CardHeader>
         <div className="flex items-center gap-2">
-          <CardTitle className="text-lg">{pet.name}</CardTitle>
+          <CardTitle className="text-lg">{pet.petName}</CardTitle>
           <Badge variant="outline" className="capitalize">
             {pet.species}
           </Badge>
         </div>
-        <CardDescription>{pet.breed}</CardDescription>
+        {pet.breed && <CardDescription>{pet.breed}</CardDescription>}
         <CardAction>
           <PetStatusBadge status={pet.status} />
         </CardAction>
@@ -59,7 +73,7 @@ export function PetCard({ pet }: PetCardProps) {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="size-3.5 shrink-0" />
-            Last seen {pet.lastSeenDate}
+            Last seen {formattedDate}
           </span>
         </div>
       </CardContent>

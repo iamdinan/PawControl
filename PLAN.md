@@ -50,9 +50,9 @@
 - [x] Install Drizzle ORM (`drizzle-orm`, `pg`, `@types/pg`, `drizzle-kit`) and `zod` for validation
 - [x] Configure `drizzle.config.ts`, `src/db/index.ts`, and `src/db/schema.ts` using `DATABASE_URL` from `.env.local`
 - [x] Push schema to PostgreSQL (`npx drizzle-kit push`) and create a seed script (`src/db/seed.ts`) to insert 4 sample pets with comments
-- [ ] Replace `mock-pets.ts` on the Home Page (`app/page.tsx`) with direct Server Component DB queries (including `species` and `status` filtering via `searchParams`)
-- [ ] Replace `mock-pets.ts` on the Detail Page (`app/posts/[id]/page.tsx`) with a DB query for the post and its comments
-- [ ] Create Server Actions (`src/app/actions/posts.ts`) for:
+- [x] Replace `mock-pets.ts` on the Home Page (`app/page.tsx`) with direct Server Component DB queries (including `species` and `status` filtering via `searchParams`)
+- [x] Replace `mock-pets.ts` on the Detail Page (`app/posts/[id]/page.tsx`) with a DB query for the post and its comments
+- [x] Create Server Actions (`src/app/actions/posts.ts`) for:
   - Creating a new missing pet post (validated with Zod, then `revalidatePath('/')` and redirect)
   - Marking a post as `'found'` (`revalidatePath`)
   - Adding a comment to a post (`revalidatePath`)
