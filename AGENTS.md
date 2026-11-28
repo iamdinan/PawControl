@@ -25,6 +25,7 @@ I am using this project to learn Next.js (App Router) and agentic development.
 
 - Check `PLAN.md` before starting any task. Only build what is in the **Current Milestone**.
 - Do not install new npm packages without asking me first.
+- Keep `docs/ARCHITECTURE.md` updated whenever the project architecture changes (directory structure, rendering boundaries, data flow, or schema).
 - Keep `docs/DESCISIONS.md` updated whenever major architectural or design choices are made (only major decisions, not minor implementation details).
 - Keep `docs/BUG_REPORT.md` updated whenever a bug is encountered and resolved (log the symptom, root cause, and resolution).
 - Keep all markdown files in `docs/` simple, minimal, clean, organized, and on point.
