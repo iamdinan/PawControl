@@ -16,3 +16,8 @@ Tracks major architectural and design choices made during development.
 
 1. **Shared `PetsProvider` context (`components/pets-provider.tsx`)**: Wrapped the app in a lightweight React Context initialized with `mockPets` so newly reported pets and "Mark as Found" updates persist across client navigation before Milestone 2 adds a database.
 2. **Client leaves inside Server Component pages**: Kept `app/page.tsx`, `app/posts/new/page.tsx`, and `app/posts/[id]/page.tsx` as Server Components, isolating `"use client"` to `PetListWithFilters`, `NewPetForm`, `PetDetailView`, and `PetsProvider`.
+
+## Milestone 2: Database (PostgreSQL + Drizzle ORM)
+
+1. **`pg` Pool singleton (`src/db/index.ts`)**: Cached the `pg` `Pool` on `globalThis` in development so Next.js HMR does not exhaust database connections.
+2. **Native `.env.local` loading (`process.loadEnvFile`)**: Used Node's built-in `process.loadEnvFile(".env.local")` in `drizzle.config.ts` and `src/db/seed.ts` instead of adding `dotenv` or `tsx`.

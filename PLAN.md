@@ -1,6 +1,6 @@
 # PawFinder - Development Plan
 
-## Current Milestone: Milestone 1 (Interactive UI)
+## Current Milestone: Milestone 2 (Database)
 
 ### Milestone 0: UI-Only Prototype (Completed)
 
@@ -15,7 +15,7 @@
 - [x] Add a "Mark as Found" button (local state/mocked)
 - [x] Add species/status filter buttons on the home page
 
-### Milestone 2: Database (PostgreSQL + Drizzle ORM)
+### Milestone 2: Database (PostgreSQL + Drizzle ORM) (In Progress)
 
 #### Data Model Spec
 
@@ -47,9 +47,9 @@
 
 #### Tasks
 
-- [ ] Install Drizzle ORM (`drizzle-orm`, `pg`, `@types/pg`, `drizzle-kit`) and `zod` for validation
-- [ ] Configure `drizzle.config.ts`, `src/db/index.ts`, and `src/db/schema.ts` using `DATABASE_URL` from `.env.local`
-- [ ] Push schema to PostgreSQL (`npx drizzle-kit push`) and create a seed script (`src/db/seed.ts`) to insert 4 sample pets with comments
+- [x] Install Drizzle ORM (`drizzle-orm`, `pg`, `@types/pg`, `drizzle-kit`) and `zod` for validation
+- [x] Configure `drizzle.config.ts`, `src/db/index.ts`, and `src/db/schema.ts` using `DATABASE_URL` from `.env.local`
+- [x] Push schema to PostgreSQL (`npx drizzle-kit push`) and create a seed script (`src/db/seed.ts`) to insert 4 sample pets with comments
 - [ ] Replace `mock-pets.ts` on the Home Page (`app/page.tsx`) with direct Server Component DB queries (including `species` and `status` filtering via `searchParams`)
 - [ ] Replace `mock-pets.ts` on the Detail Page (`app/posts/[id]/page.tsx`) with a DB query for the post and its comments
 - [ ] Create Server Actions (`src/app/actions/posts.ts`) for:
