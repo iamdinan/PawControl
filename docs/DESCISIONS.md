@@ -1,27 +1,13 @@
-# Architecture & Design Decisions
+# Design Decisions
 
-This document tracks major design and architectural choices made throughout PawFinder's development.
+Tracks major architectural and design choices made during development.
 
 ---
 
 ## Milestone 0: UI-Only Prototype
 
-### 1. Local SVG Placeholders Instead of External Image URLs
-- **Choice:** Store local SVG illustrations under `public/images/` (`luna.svg`, `max.svg`, `mochi.svg`, `charlie.svg`) rather than linking to external URLs (e.g., Unsplash).
-- **Why:** Keeps the prototype working offline with zero external dependencies, avoids configuring `images.remotePatterns` in `next.config.ts` prematurely, and will be replaced cleanly in Milestone 3 (ImageKit).
-
-### 2. Server Components by Default
-- **Choice:** Keep `app/page.tsx`, `app/posts/[id]/page.tsx`, `components/pet-card.tsx`, and `components/pet-status-badge.tsx` as React Server Components without `"use client"`.
-- **Why:** Milestone 0 is read-only and uses Next.js `<Link>` for navigation, so no client-side state or event handlers are needed yet.
-
-### 3. Shared `PetStatusBadge` Component
-- **Choice:** Extract status badge rendering (`missing` vs. `found`) into `components/pet-status-badge.tsx`.
-- **Why:** Prevents duplicating badge variant/color logic between the home page cards and the pet detail page.
-
-### 4. `@base-ui/react` `Button` `render` Prop for Links
-- **Choice:** Use `<Button nativeButton={false} render={<Link href="..." />} />` instead of nesting `<Link>` inside `<Button>` or vice versa.
-- **Why:** The installed Shadcn `base-nova` preset wraps `@base-ui/react/button`. Using `render` with `nativeButton={false}` renders a valid `<a>` element with button styling and avoids invalid nested interactive HTML (`<a><button>`).
-
-### 5. Pre-rendered Dynamic Routes (`generateStaticParams`)
-- **Choice:** Export `generateStaticParams()` in `app/posts/[id]/page.tsx` returning all mock pet IDs.
-- **Why:** Allows Next.js (with `cacheComponents: true`) to statically prerender the mock pet detail pages at build time. This will be revisited when moving to dynamic database queries in Milestone 2.
+1. **Local SVG placeholders (`public/images/`)**: Used local SVGs instead of external URLs so the prototype works offline without configuring `images.remotePatterns` before Milestone 3 (ImageKit).
+2. **Server Components by default**: Kept all pages and UI components as React Server Components since Milestone 0 is read-only and uses `<Link>` for navigation.
+3. **Shared `PetStatusBadge` (`components/pet-status-badge.tsx`)**: Extracted `missing`/`found` badge logic to avoid duplication between home cards and the detail page.
+4. **`Button` `render` prop for links**: Used `<Button nativeButton={false} render={<Link href="..." />} />` to match the `@base-ui/react` (`base-nova`) preset without nesting interactive HTML elements.
+5. **`generateStaticParams` + `<Suspense>` around `params`**: Pre-rendered known mock routes at build time and wrapped `await params` in `<Suspense>` inside `app/posts/[id]/page.tsx` so the static shell streams immediately under `cacheComponents: true`.

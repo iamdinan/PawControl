@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,18 +20,11 @@ export function generateStaticParams() {
   return mockPets.map((pet) => ({ id: pet.id }));
 }
 
-export default async function PetDetailPage({
+export default function PetDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
-  const pet = getPetById(id);
-
-  if (!pet) {
-    notFound();
-  }
-
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
       <div className="mb-6">
@@ -44,6 +38,34 @@ export default async function PetDetailPage({
           Back to all pets
         </Button>
       </div>
+
+      <Suspense
+        fallback={
+          <Card className="p-6 text-sm text-muted-foreground">
+            Loading pet details...
+          </Card>
+        }
+      >
+        <PetDetailContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function PetDetailContent({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const pet = getPetById(id);
+
+  if (!pet) {
+    notFound();
+  }
+
+  return (
+    <>
 
       <Card className="mb-8 overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-2">
@@ -160,6 +182,6 @@ export default async function PetDetailPage({
           </div>
         )}
       </section>
-    </main>
+    </>
   );
 }
