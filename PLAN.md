@@ -15,10 +15,47 @@
 - [x] Add a "Mark as Found" button (local state/mocked)
 - [x] Add species/status filter buttons on the home page
 
-### Milestone 2: Database (PostgreSQL + Drizzle)
+### Milestone 2: Database (PostgreSQL + Drizzle ORM)
 
-- [ ] Set up PostgreSQL and Drizzle ORM
-- [ ] Replace `mock-pets.ts` with real database queries and Server Actions
+#### Data Model Spec
+
+- **Enums:**
+  - `species`: `'dog' | 'cat'`
+  - `post_status`: `'missing' | 'found'`
+- **Table `posts`:**
+  - `id`: `uuid` (PK, default random)
+  - `pet_name`: `text` (not null)
+  - `species`: `species` enum (not null)
+  - `breed`: `text` (nullable)
+  - `description`: `text` (not null)
+  - `last_seen_location`: `text` (not null)
+  - `last_seen_date`: `timestamp` (not null)
+  - `contact_info`: `text` (not null)
+  - `image_url`: `text` (not null)
+  - `image_file_id`: `text` (nullable — reserved for ImageKit in M3)
+  - `status`: `post_status` enum (not null, default `'missing'`)
+  - `user_id`: `text` (nullable — reserved for Better Auth `user.id` in M4)
+  - `created_at`: `timestamp` (not null, default now)
+  - `updated_at`: `timestamp` (not null, default now)
+- **Table `comments`:**
+  - `id`: `uuid` (PK, default random)
+  - `post_id`: `uuid` (FK -> `posts.id`, `onDelete: 'cascade'`, not null)
+  - `user_id`: `text` (nullable — reserved for Better Auth `user.id` in M4)
+  - `author_name`: `text` (not null — temporary until Auth in M4)
+  - `content`: `text` (not null)
+  - `created_at`: `timestamp` (not null, default now)
+
+#### Tasks
+
+- [ ] Install Drizzle ORM (`drizzle-orm`, `pg`, `@types/pg`, `drizzle-kit`) and `zod` for validation
+- [ ] Configure `drizzle.config.ts`, `src/db/index.ts`, and `src/db/schema.ts` using `DATABASE_URL` from `.env.local`
+- [ ] Push schema to PostgreSQL (`npx drizzle-kit push`) and create a seed script (`src/db/seed.ts`) to insert 4 sample pets with comments
+- [ ] Replace `mock-pets.ts` on the Home Page (`app/page.tsx`) with direct Server Component DB queries (including `species` and `status` filtering via `searchParams`)
+- [ ] Replace `mock-pets.ts` on the Detail Page (`app/posts/[id]/page.tsx`) with a DB query for the post and its comments
+- [ ] Create Server Actions (`src/app/actions/posts.ts`) for:
+  - Creating a new missing pet post (validated with Zod, then `revalidatePath('/')` and redirect)
+  - Marking a post as `'found'` (`revalidatePath`)
+  - Adding a comment to a post (`revalidatePath`)
 
 ### Milestone 3: Image Uploads (ImageKit)
 
