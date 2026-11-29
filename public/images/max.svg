@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <rect width="600" height="400" fill="#E0F2FE"/>
+  <circle cx="300" cy="210" r="110" fill="#38BDF8" opacity="0.2"/>
+  <polygon points="225,175 245,95 285,145" fill="#64748B"/>
+  <polygon points="375,175 355,95 315,145" fill="#64748B"/>
+  <polygon points="236,162 250,114 276,146" fill="#FDA4AF"/>
+  <polygon points="364,162 350,114 324,146" fill="#FDA4AF"/>
+  <circle cx="300" cy="210" r="80" fill="#94A3B8"/>
+  <circle cx="270" cy="198" r="10" fill="#0F172A"/>
+  <circle cx="330" cy="198" r="10" fill="#0F172A"/>
+  <polygon points="290,218 310,218 300,230" fill="#F43F5E"/>
+  <path d="M286 238 Q300 248 314 238" stroke="#0F172A" stroke-width="4" stroke-linecap="round"/>
+  <line x1="215" y1="214" x2="255" y2="218" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+  <line x1="215" y1="228" x2="255" y2="226" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+  <line x1="345" y1="218" x2="385" y2="214" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+  <line x1="345" y1="226" x2="385" y2="228" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+</svg>
