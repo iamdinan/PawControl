@@ -20,6 +20,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  ImageUpload,
+  type UploadedImageValue,
+} from "@/components/image-upload";
 import { createPost, type CreatePostState } from "@/actions/posts";
 
 const INITIAL_STATE: CreatePostState = {};
@@ -45,6 +49,13 @@ export function NewPetForm() {
   );
   const [species, setSpecies] = React.useState<"dog" | "cat">("dog");
   const [contactPhone, setContactPhone] = React.useState("");
+  const [uploadedImage, setUploadedImage] =
+    React.useState<UploadedImageValue | null>(() =>
+      state.values?.imageUrl && state.values?.imageFileId
+        ? { url: state.values.imageUrl, fileId: state.values.imageFileId }
+        : null
+    );
+  const [isUploadingImage, setIsUploadingImage] = React.useState(false);
   const maxDate = useTodayIsoDate();
 
   return (
@@ -228,16 +239,38 @@ export function NewPetForm() {
             </div>
           </div>
 
+          <input
+            type="hidden"
+            name="imageUrl"
+            value={uploadedImage?.url ?? ""}
+          />
+          <input
+            type="hidden"
+            name="imageFileId"
+            value={uploadedImage?.fileId ?? ""}
+          />
+
+          <ImageUpload
+            value={uploadedImage}
+            onChange={setUploadedImage}
+            onUploadingChange={setIsUploadingImage}
+            error={
+              state.fieldErrors?.imageUrl?.[0] ??
+              state.fieldErrors?.imageFileId?.[0]
+            }
+            disabled={isPending}
+          />
+
           <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
               variant="outline"
-              disabled={isPending}
+              disabled={isPending || isUploadingImage}
               onClick={() => router.push("/")}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" disabled={isPending || isUploadingImage}>
               {isPending ? "Posting..." : "Post Missing Pet"}
             </Button>
           </div>

@@ -21,7 +21,7 @@ I am using this project to learn Next.js (App Router) and agentic development.
   - `src/actions/` — Next.js Server Actions
   - `src/components/` — Feature components and Shadcn UI (`src/components/ui/`)
   - `src/lib/` — Shared utilities (e.g. `src/lib/utils.ts`)
-  - `src/db/` — Drizzle ORM schema, database client, and seed script
+  - `src/db/` — Drizzle ORM schema and database client
 - `@/*` maps to `./src/*` in `tsconfig.json`. Keep root reserved for configuration files, `public/`, and `docs/`.
 
 ## Coding Rules
