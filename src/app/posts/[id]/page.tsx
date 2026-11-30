@@ -8,8 +8,8 @@ import { z } from "zod";
 import { PetDetailView } from "@/components/pet-detail-view";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { db } from "@/src/db";
-import { comments, posts } from "@/src/db/schema";
+import { db } from "@/db";
+import { comments, posts } from "@/db/schema";
 
 export default function PetDetailPage({
   params,

@@ -1,6 +1,6 @@
 # PawFinder - Development Plan
 
-## Current Milestone: Milestone 2 (Database)
+## Current Milestone: 3: Image Uploads (ImageKit.io)
 
 ### Milestone 0: UI-Only Prototype (Completed)
 
@@ -57,9 +57,13 @@
   - Marking a post as `'found'` (`revalidatePath`)
   - Adding a comment to a post (`revalidatePath`)
 
-### Milestone 3: Image Uploads (ImageKit)
+### Milestone 3: Image Uploads (ImageKit.io)
 
-- [ ] Connect ImageKit.io for real pet photo uploads
+- [ ] Install `@imagekit/next`
+- [ ] Add `ik.imagekit.io` to `images.remotePatterns` in `next.config.ts`
+- [ ] Create a Route Handler (`src/app/api/upload-auth/route.ts`) that uses `getUploadAuthParams` from `@imagekit/next/server` to return short-lived upload credentials (`token`, `expire`, `signature`, `publicKey`)
+- [ ] Build a Client Component (`src/components/image-upload.tsx`) that uploads the selected file directly from the browser to ImageKit (folder: `/pawfinder`), shows a loading state and preview, and returns `url` and `fileId`
+- [ ] Update `/posts/new` and the `createPost` Server Action to accept and save `image_url` and `image_file_id` (validating that an image was uploaded before submitting)
 
 ### Milestone 4: Authentication (Better Auth)
 

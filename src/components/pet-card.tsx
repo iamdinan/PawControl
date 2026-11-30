@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { Post } from "@/src/db/schema";
+import type { Post } from "@/db/schema";
 
 export type PetWithCommentCount = Post & {
   comments: { id: string }[];
@@ -22,12 +22,13 @@ export type PetWithCommentCount = Post & {
 
 interface PetCardProps {
   pet: PetWithCommentCount;
+  eager?: boolean;
 }
 
 /**
  * Summary card for a missing or found pet on the home page grid.
  */
-export function PetCard({ pet }: PetCardProps) {
+export function PetCard({ pet, eager = false }: PetCardProps) {
   const formattedDate = new Date(pet.lastSeenDate).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -45,6 +46,7 @@ export function PetCard({ pet }: PetCardProps) {
               : `${pet.petName}, a ${pet.species}`
           }
           fill
+          loading={eager ? "eager" : undefined}
           className="object-cover"
         />
       </div>

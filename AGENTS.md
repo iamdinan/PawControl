@@ -14,9 +14,19 @@ I am using this project to learn Next.js (App Router) and agentic development.
   - Auth: Better Auth
   - Images: ImageKit.io
 
+## Project Structure
+
+- All application source code lives under `src/`:
+  - `src/app/` — Next.js App Router routes, layouts, and route handlers only
+  - `src/actions/` — Next.js Server Actions
+  - `src/components/` — Feature components and Shadcn UI (`src/components/ui/`)
+  - `src/lib/` — Shared utilities (e.g. `src/lib/utils.ts`)
+  - `src/db/` — Drizzle ORM schema, database client, and seed script
+- `@/*` maps to `./src/*` in `tsconfig.json`. Keep root reserved for configuration files, `public/`, and `docs/`.
+
 ## Coding Rules
 
-- Always use the Next.js App Router (`app/` directory). Never use the Pages Router.
+- Always use the Next.js App Router (`src/app/` directory). Never use the Pages Router.
 - Default to React Server Components. Only add `"use client"` when interactivity (hooks, event handlers) is required.
 - Use Shadcn UI components before writing custom styled elements.
 - Keep code simple, readable, and modular. Avoid over-engineering.

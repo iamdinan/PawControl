@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { db } from "@/src/db";
-import { comments, posts } from "@/src/db/schema";
+import { db } from "@/db";
+import { comments, posts } from "@/db/schema";
 
 const DEFAULT_IMAGE_BY_SPECIES: Record<"dog" | "cat", string> = {
   dog: "/images/luna.svg",

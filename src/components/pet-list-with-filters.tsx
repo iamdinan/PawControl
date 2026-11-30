@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PetCard, type PetWithCommentCount } from "@/components/pet-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { Post } from "@/src/db/schema";
+import type { Post } from "@/db/schema";
 
 export type SpeciesFilter = "all" | Post["species"];
 export type StatusFilter = "all" | Post["status"];
@@ -97,8 +97,8 @@ export function PetListWithFilters({
           aria-label="Pet listings"
           className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {pets.map((pet) => (
-            <PetCard key={pet.id} pet={pet} />
+          {pets.map((pet, index) => (
+            <PetCard key={pet.id} pet={pet} eager={index < 3} />
           ))}
         </section>
       )}

@@ -21,8 +21,8 @@ import {
   addComment,
   markPostAsFound,
   type AddCommentState,
-} from "@/src/app/actions/posts";
-import type { Comment, Post } from "@/src/db/schema";
+} from "@/actions/posts";
+import type { Comment, Post } from "@/db/schema";
 
 interface PetDetailViewProps {
   post: Post & { comments: Comment[] };
@@ -84,8 +84,8 @@ export function PetDetailView({ post }: PetDetailViewProps) {
                   : `${post.petName}, a ${post.species}`
               }
               fill
+              loading="eager"
               className="object-cover"
-              priority
             />
           </div>
 

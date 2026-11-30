@@ -7,8 +7,8 @@ import {
   type StatusFilter,
 } from "@/components/pet-list-with-filters";
 import { Card } from "@/components/ui/card";
-import { db } from "@/src/db";
-import { posts } from "@/src/db/schema";
+import { db } from "@/db";
+import { posts } from "@/db/schema";
 
 function parseSpeciesFilter(value: string | string[] | undefined): SpeciesFilter {
   return value === "dog" || value === "cat" ? value : "all";

@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { createPost, type CreatePostState } from "@/src/app/actions/posts";
+import { createPost, type CreatePostState } from "@/actions/posts";
 
 const INITIAL_STATE: CreatePostState = {};
 
