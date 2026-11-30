@@ -5,13 +5,8 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { db } from "@/src/db";
-import { comments, posts } from "@/src/db/schema";
-
-const DEFAULT_IMAGE_BY_SPECIES: Record<"dog" | "cat", string> = {
-  dog: "/images/luna.svg",
-  cat: "/images/mochi.svg",
-};
+import { db } from "@/db";
+import { comments, posts } from "@/db/schema";
 
 const createPostSchema = z.object({
   petName: z.string().trim().min(1, "Pet name is required").max(100),
@@ -54,6 +49,22 @@ const createPostSchema = z.object({
     .trim()
     .regex(/^\d+$/, "Phone number can only contain digits (0-9)")
     .length(10, "Phone number must be exactly 10 digits"),
+  imageUrl: z
+    .string()
+    .trim()
+    .min(1, "Please upload a pet photo")
+    .url("Please upload a valid pet photo")
+    .refine(
+      (val) => {
+        try {
+          return new URL(val).hostname === "ik.imagekit.io";
+        } catch {
+          return false;
+        }
+      },
+      { message: "Image must be uploaded via ImageKit" }
+    ),
+  imageFileId: z.string().trim().min(1, "Please upload a pet photo"),
 });
 
 const addCommentSchema = z.object({
@@ -71,7 +82,9 @@ export type CreatePostField =
   | "lastSeenLocation"
   | "lastSeenDate"
   | "contactName"
-  | "contactPhone";
+  | "contactPhone"
+  | "imageUrl"
+  | "imageFileId";
 
 export type CreatePostValues = Partial<Record<CreatePostField, string>>;
 
@@ -100,6 +113,8 @@ export async function createPost(
     lastSeenDate: String(formData.get("lastSeenDate") ?? ""),
     contactName: String(formData.get("contactName") ?? ""),
     contactPhone: String(formData.get("contactPhone") ?? ""),
+    imageUrl: String(formData.get("imageUrl") ?? ""),
+    imageFileId: String(formData.get("imageFileId") ?? ""),
   };
 
   const parsed = createPostSchema.safeParse({
@@ -111,6 +126,8 @@ export async function createPost(
     lastSeenDate: rawValues.lastSeenDate,
     contactName: rawValues.contactName,
     contactPhone: rawValues.contactPhone,
+    imageUrl: rawValues.imageUrl,
+    imageFileId: rawValues.imageFileId,
   });
 
   if (!parsed.success) {
@@ -140,7 +157,8 @@ export async function createPost(
         lastSeenLocation: data.lastSeenLocation,
         lastSeenDate: data.lastSeenDate,
         contactInfo: `${data.contactName} — ${data.contactPhone}`,
-        imageUrl: DEFAULT_IMAGE_BY_SPECIES[data.species],
+        imageUrl: data.imageUrl,
+        imageFileId: data.imageFileId,
       })
       .returning({ id: posts.id });
 

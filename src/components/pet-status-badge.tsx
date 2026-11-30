@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { Post } from "@/src/db/schema";
+import type { Post } from "@/db/schema";
 
 interface PetStatusBadgeProps {
   status: Post["status"];

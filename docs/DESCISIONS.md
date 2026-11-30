@@ -21,3 +21,9 @@ Tracks major architectural and design choices made during development.
 
 1. **`pg` Pool singleton (`src/db/index.ts`)**: Cached the `pg` `Pool` on `globalThis` in development so Next.js HMR does not exhaust database connections.
 2. **Native `.env.local` loading (`process.loadEnvFile`)**: Used Node's built-in `process.loadEnvFile(".env.local")` in `drizzle.config.ts` and `src/db/seed.ts` instead of adding `dotenv` or `tsx`.
+3. **Standard `src/` directory layout**: Consolidated `app/`, `components/`, `lib/`, and `actions/` under `src/` with `@/*` mapped to `./src/*`, keeping `src/app/` strictly for routes and layouts and removing unused Milestone 1 mock files (`data/mock-pets.ts`, `components/pets-provider.tsx`).
+
+## Milestone 3: Image Uploads (ImageKit.io)
+
+1. **Direct browser-to-ImageKit uploads**: Used `getUploadAuthParams` in `src/app/api/upload-auth/route.ts` to issue short-lived upload signatures while uploading files directly from `src/components/image-upload.tsx` to ImageKit (`/pawfinder`), avoiding Next.js server body-size limits.
+2. **Require ImageKit host in `createPost`**: Validated that `imageUrl` is a valid URL on `ik.imagekit.io` and `imageFileId` is present before inserting into PostgreSQL.
