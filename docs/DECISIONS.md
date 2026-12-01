@@ -36,4 +36,5 @@ Tracks major architectural and design choices made during development.
 
 ## Milestone 5: Rate Limiting
 
-1. **PostgreSQL-backed rate limiting (`rate_limit` + `rate_limits`)**: Used Better Auth's `storage: "database"` for auth endpoints and an atomic `INSERT ... ON CONFLICT DO UPDATE` helper (`src/lib/rate-limit.ts`) using PostgreSQL `NOW()` for app actions (`/api/upload-auth`, `createPost`, `addComment`), avoiding external Redis dependencies and Node-vs-DB clock skew.
+1. **PostgreSQL-backed two-table rate limiting (`rate_limit` + `rate_limits`)**: Used Neon PostgreSQL instead of in-memory counters (which reset on serverless restarts) or Redis (premature external dependency), keeping Better Auth's `rate_limit` table (`storage: "database"`, IP + route scoped) separate from PawFinder's `rate_limits` table (`user.id` + action scoped) so future Better Auth schema updates cannot break app queries.
+2. **Atomic SQL windows (`src/lib/rate-limit.ts`)**: Implemented `checkRateLimit` with a single `INSERT ... ON CONFLICT DO UPDATE` using PostgreSQL `NOW()` to avoid race conditions and Node-vs-database clock skew, while keeping a clean seam to swap `src/lib/rate-limit.ts` and Better Auth `secondaryStorage` to Redis later without changing route handlers or Server Actions.

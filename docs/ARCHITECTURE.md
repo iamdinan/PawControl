@@ -20,12 +20,65 @@ Overview of PawFinder's current structure, rendering model, and data layer.
 ## Data Layer (`src/db/`, Media & Server Actions)
 
 - **Connection (`src/db/index.ts`):** `pg` `Pool` singleton cached on `globalThis` in development, wrapped by `drizzle(pool, { schema })`.
-- **Schema (`src/db/schema.ts`):**
-  - Auth tables (Better Auth): `user`, `session`, `account`, `verification`, `rate_limit`
-  - App rate limiting: `rate_limits` (`key` text PK, `count` integer, `reset_at` timestamp)
-  - Enums: `species` (`dog` | `cat`), `post_status` (`missing` | `found`)
-  - `posts`: `uuid` PK, pet details, `last_seen_location`, `last_seen_date`, `contact_info`, `image_url`, `image_file_id`, `status`, plus nullable `user_id` FK -> `user.id` (`onDelete: 'set null'`)
-  - `comments`: `uuid` PK, `post_id` FK -> `posts.id` (cascade delete), `author_name`, `content`, plus nullable `user_id` FK -> `user.id` (`onDelete: 'set null'`)
 - **Reads:** `src/app/page.tsx` and `src/app/posts/[id]/page.tsx` query PostgreSQL directly via Drizzle (`db.query.posts`).
 - **Image Uploads (`src/app/api/upload-auth/route.ts` & `src/components/image-upload.tsx`):** The client requests short-lived upload credentials (`token`, `expire`, `signature`, `publicKey`) from `/api/upload-auth` and uploads directly to ImageKit (`/pawfinder`), then passes `imageUrl` and `imageFileId` into `createPost`. `ik.imagekit.io` is whitelisted in `next.config.ts` (`images.remotePatterns`).
 - **Mutations (`src/actions/posts.ts`):** `createPost` (Zod-validated + `revalidatePath` + `redirect`), `markPostAsFound`, and `addComment` (Zod-validated + `revalidatePath`).
+
+## Database Model (`src/db/schema.ts`)
+
+### Enums
+
+| Enum | Values |
+| --- | --- |
+| `species` | `dog`, `cat` |
+| `post_status` | `missing`, `found` |
+
+### Application Tables
+
+#### `posts`
+
+| Column | Type | Constraints |
+| --- | --- | --- |
+| `id` | `uuid` | PK, `defaultRandom()` |
+| `pet_name` | `text` | `not null` |
+| `species` | `species` | `not null` |
+| `breed` | `text` | nullable |
+| `description` | `text` | `not null` |
+| `last_seen_location` | `text` | `not null` |
+| `last_seen_date` | `timestamp` | `not null` |
+| `contact_info` | `text` | `not null` |
+| `image_url` | `text` | `not null` |
+| `image_file_id` | `text` | nullable |
+| `status` | `post_status` | `not null`, default `'missing'` |
+| `user_id` | `text` | FK -> `user.id` (`onDelete: 'set null'`), nullable |
+| `created_at` | `timestamp` | `not null`, `defaultNow()` |
+| `updated_at` | `timestamp` | `not null`, `defaultNow()` |
+
+#### `comments`
+
+| Column | Type | Constraints |
+| --- | --- | --- |
+| `id` | `uuid` | PK, `defaultRandom()` |
+| `post_id` | `uuid` | `not null`, FK -> `posts.id` (`onDelete: 'cascade'`) |
+| `user_id` | `text` | FK -> `user.id` (`onDelete: 'set null'`), nullable |
+| `author_name` | `text` | `not null` |
+| `content` | `text` | `not null` |
+| `created_at` | `timestamp` | `not null`, `defaultNow()` |
+
+#### `rate_limits`
+
+| Column | Type | Constraints |
+| --- | --- | --- |
+| `key` | `text` | PK (`<action>:<userId>`) |
+| `count` | `integer` | `not null` |
+| `reset_at` | `timestamp` | `not null` |
+
+### Better Auth Tables
+
+| Table | Purpose | Key Columns |
+| --- | --- | --- |
+| `user` | Registered accounts | `id` (PK), `name`, `email` (unique), `email_verified`, `image`, `created_at`, `updated_at` |
+| `session` | Active user sessions | `id` (PK), `token` (unique), `expires_at`, `user_id` (FK -> `user.id`, cascade, indexed), `ip_address`, `user_agent` |
+| `account` | Auth provider credentials | `id` (PK), `account_id`, `provider_id`, `user_id` (FK -> `user.id`, cascade, indexed), `password`, tokens |
+| `verification` | Verification tokens | `id` (PK), `identifier` (indexed), `value`, `expires_at` |
+| `rate_limit` | Auth endpoint rate limits | `id` (PK), `key` (unique), `count`, `last_request` (`bigint`) |
