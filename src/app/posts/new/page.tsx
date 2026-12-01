@@ -1,8 +1,13 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { NewPetForm } from "@/components/new-pet-form";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { auth } from "@/lib/auth";
 
 export default function NewPetPage() {
   return (
@@ -19,7 +24,27 @@ export default function NewPetPage() {
         </Button>
       </div>
 
-      <NewPetForm />
+      <Suspense
+        fallback={
+          <Card className="p-6 text-sm text-muted-foreground">
+            Loading form...
+          </Card>
+        }
+      >
+        <ProtectedNewPetForm />
+      </Suspense>
     </main>
   );
+}
+
+async function ProtectedNewPetForm() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    redirect("/sign-in");
+  }
+
+  return <NewPetForm />;
 }

@@ -1,6 +1,17 @@
+import { headers } from "next/headers";
 import { getUploadAuthParams } from "@imagekit/next/server";
 
+import { auth } from "@/lib/auth";
+
 export async function GET() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
   const publicKey = process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY;
 

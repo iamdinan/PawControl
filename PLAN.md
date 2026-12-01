@@ -1,6 +1,6 @@
 # PawFinder - Development Plan
 
-## Current Milestone: 3: Image Uploads (ImageKit.io)
+## Current Milestone: 4: Authentication (Better Auth)
 
 ### Milestone 0: UI-Only Prototype (Completed)
 
@@ -67,6 +67,12 @@
 
 ### Milestone 4: Authentication (Better Auth)
 
-- [ ] Add Sign Up / Sign In
-- [ ] Require an account to post or comment
-- [ ] Restrict "Mark as Found" to the post owner
+- [x] Install `better-auth` and configure `src/lib/auth.ts` with the Drizzle PostgreSQL adapter (`emailAndPassword: { enabled: true }`)
+- [x] Generate Better Auth's Drizzle tables (`user`, `session`, `account`, `verification`) via `npx auth@latest generate`, merge them into `src/db/schema.ts`, link `posts.userId` and `comments.userId` to `user.id`, and push to Neon (`npx drizzle-kit push`)
+- [x] Create the catch-all Route Handler (`src/app/api/auth/[...all]/route.ts`) using `toNextJsHandler(auth)` and client helper (`src/lib/auth-client.ts`)
+- [x] Build Sign Up (`/sign-up`) and Sign In (`/sign-in`) pages using Shadcn UI, plus a Navbar showing the user's name + Sign Out button (or Sign In link)
+- [x] Protect routes and endpoints:
+  - Redirect unauthenticated users from `/posts/new` to `/sign-in`
+  - Require a valid session in `/api/upload-auth`, `createPost`, and `createComment`
+  - Pull `userId` and `authorName` from `session.user` on the server instead of form inputs
+- [x] Enforce ownership on "Mark as Found": only show the button to the post owner and verify `session.user.id === post.userId` inside `markPostFound`

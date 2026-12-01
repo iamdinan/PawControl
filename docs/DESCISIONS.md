@@ -27,3 +27,9 @@ Tracks major architectural and design choices made during development.
 
 1. **Direct browser-to-ImageKit uploads**: Used `getUploadAuthParams` in `src/app/api/upload-auth/route.ts` to issue short-lived upload signatures while uploading files directly from `src/components/image-upload.tsx` to ImageKit (`/pawfinder`), avoiding Next.js server body-size limits.
 2. **Require ImageKit host in `createPost`**: Validated that `imageUrl` is a valid URL on `ik.imagekit.io` and `imageFileId` is present before inserting into PostgreSQL.
+
+## Milestone 4: Authentication (Better Auth)
+
+1. **Single Drizzle schema (`src/db/schema.ts`) with nullable `userId` FKs**: Merged Better Auth's generated tables (`user`, `session`, `account`, `verification`) into `src/db/schema.ts` and linked `posts.userId` and `comments.userId` to `user.id` with `onDelete: "set null"` so existing seeded records without an owner remain valid.
+2. **Server-side session checks inside `<Suspense>`**: Wrapped `NavbarAuth` (`src/app/layout.tsx`) and `ProtectedNewPetForm` (`src/app/posts/new/page.tsx`) in `<Suspense>` so `auth.api.getSession({ headers: await headers() })` works cleanly with `cacheComponents: true`, paired with `router.refresh()` after client sign-in/sign-up/sign-out.
+3. **Server-derived identity and ownership**: `createPost` and `addComment` derive `userId` and `authorName` from `session.user` on the server, and `markPostAsFound` enforces `session.user.id === post.userId` on both the UI and the database update.
