@@ -30,7 +30,7 @@ Tracks major architectural and design choices made during development.
 
 ## Milestone 4: Authentication (Better Auth)
 
-1. **Single Drizzle schema (`src/db/schema.ts`) with nullable `userId` FKs**: Merged Better Auth's generated tables (`user`, `session`, `account`, `verification`) into `src/db/schema.ts` and linked `posts.userId` and `comments.userId` to `user.id` with `onDelete: "set null"` so existing seeded records without an owner remain valid.
+1. **Intentionally nullable `userId` with `onDelete: "set null"`**: Merged Better Auth's generated tables (`user`, `session`, `account`, `verification`) into `src/db/schema.ts` and linked `posts.userId` and `comments.userId` to `user.id` with `onDelete: "set null"`. This preserves community posts, sightings, and seeded records if an account is deleted; all new writes still require an authenticated `session.user.id`, `null` `userId` rows never pass ownership checks, and the UI displays `"Deleted user"` when `userId` is `null`.
 2. **Server-side session checks inside `<Suspense>`**: Wrapped `NavbarAuth` (`src/app/layout.tsx`) and `ProtectedNewPetForm` (`src/app/posts/new/page.tsx`) in `<Suspense>` so `auth.api.getSession({ headers: await headers() })` works cleanly with `cacheComponents: true`, paired with `router.refresh()` after client sign-in/sign-up/sign-out.
 3. **Server-derived identity and ownership**: `createPost` and `addComment` derive `userId` and `authorName` from `session.user` on the server, and `markPostAsFound` enforces `session.user.id === post.userId` on both the UI and the database update.
 

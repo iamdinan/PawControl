@@ -5,14 +5,13 @@
 PawFinder is a web app for posting and finding missing cats and dogs.
 I am using this project to learn Next.js (App Router) and agentic development.
 
-## Tech Stack (Target)
+## Tech Stack
 
-- Framework: Next.js (App Router, TypeScript, Tailwind CSS)
+- Framework: Next.js 16 (App Router, TypeScript, Tailwind CSS)
 - UI: Shadcn UI
-- Future additions (DO NOT install or configure until requested in PLAN.md):
-  - Database: PostgreSQL + Drizzle ORM
-  - Auth: Better Auth
-  - Images: ImageKit.io
+- Database: PostgreSQL + Drizzle ORM
+- Auth: Better Auth
+- Images: ImageKit.io
 
 ## Project Structure
 

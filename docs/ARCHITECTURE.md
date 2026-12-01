@@ -23,6 +23,8 @@ Overview of PawFinder's current structure, rendering model, and data layer.
 - **Reads:** `src/app/page.tsx` and `src/app/posts/[id]/page.tsx` query PostgreSQL directly via Drizzle (`db.query.posts`).
 - **Image Uploads (`src/app/api/upload-auth/route.ts` & `src/components/image-upload.tsx`):** The client requests short-lived upload credentials (`token`, `expire`, `signature`, `publicKey`) from `/api/upload-auth` and uploads directly to ImageKit (`/pawfinder`), then passes `imageUrl` and `imageFileId` into `createPost`. `ik.imagekit.io` is whitelisted in `next.config.ts` (`images.remotePatterns`).
 - **Mutations (`src/actions/posts.ts`):** `createPost` (Zod-validated + `revalidatePath` + `redirect`), `markPostAsFound`, and `addComment` (Zod-validated + `revalidatePath`).
+- **Auth & Ownership (`src/lib/auth.ts`):** Better Auth (`emailAndPassword`) with `auth.api.getSession({ headers: await headers() })` on the server; `createPost` and `addComment` derive `userId`/`authorName` from `session.user`, `markPostAsFound` enforces non-null `session.user.id === post.userId`, and comments with `userId === null` render as `"Deleted user"`.
+- **Rate Limiting (`src/lib/rate-limit.ts` & `src/lib/auth.ts`):** Better Auth database rate limiting (`rate_limit` table) protects `/sign-in/email` and `/sign-up/email` (`5` req / `60s`), while `checkRateLimit` (`rate_limits` table) protects `/api/upload-auth` (`10` / `10m`), `createPost` (`5` / `1h`), and `addComment` (`10` / `5m`), returning `{ error }` on limit.
 
 ## Database Model (`src/db/schema.ts`)
 

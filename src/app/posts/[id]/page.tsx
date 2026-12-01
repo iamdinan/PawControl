@@ -72,7 +72,9 @@ async function PetDetailContent({
     notFound();
   }
 
-  const isOwner = Boolean(session && post.userId && session.user.id === post.userId);
+  const isOwner = Boolean(
+    session?.user.id && post.userId && post.userId === session.user.id
+  );
 
   return (
     <PetDetailView

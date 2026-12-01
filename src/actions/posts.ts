@@ -110,7 +110,7 @@ export async function createPost(
     headers: await headers(),
   });
 
-  if (!session) {
+  if (!session?.user.id) {
     return {
       error: "You must be signed in to report a missing pet.",
     };
@@ -208,7 +208,7 @@ export async function markPostAsFound(
     headers: await headers(),
   });
 
-  if (!session) {
+  if (!session?.user.id) {
     return { error: "You must be signed in to update this post." };
   }
 
@@ -227,7 +227,12 @@ export async function markPostAsFound(
       return { error: "Post not found." };
     }
 
-    if (!existingPost.userId || existingPost.userId !== session.user.id) {
+    const isOwner = Boolean(
+      session?.user.id &&
+        existingPost.userId &&
+        existingPost.userId === session.user.id
+    );
+    if (!isOwner) {
       return { error: "Only the post owner can mark this pet as found." };
     }
 
@@ -264,7 +269,7 @@ export async function addComment(
     headers: await headers(),
   });
 
-  if (!session) {
+  if (!session?.user.id) {
     return { error: "You must be signed in to post a comment." };
   }
 

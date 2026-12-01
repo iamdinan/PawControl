@@ -260,7 +260,11 @@ export function PetDetailView({
             {post.comments.map((comment) => (
               <Card key={comment.id} size="sm">
                 <CardHeader>
-                  <CardTitle>{comment.authorName}</CardTitle>
+                  <CardTitle>
+                    {comment.userId && comment.authorName
+                      ? comment.authorName
+                      : "Deleted user"}
+                  </CardTitle>
                   <CardDescription>
                     {new Date(comment.createdAt).toLocaleDateString("en-US", {
                       month: "short",
