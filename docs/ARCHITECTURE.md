@@ -4,26 +4,83 @@ Overview of PawFinder's current structure, rendering model, and data layer.
 
 ## Directory Structure
 
-- `src/app/` — Next.js App Router routes, layouts, and API route handlers (`/`, `/posts/new`, `/posts/[id]`, `/api/upload-auth`)
+- `src/app/` — Next.js App Router routes, layouts, and API route handlers (`/`, `/posts/new`, `/posts/[id]`, `/sign-in`, `/sign-up`, `/api/upload-auth`, `/api/auth/[...all]`)
 - `src/actions/` — Next.js Server Actions (`posts.ts`)
-- `src/components/` — Feature components (`ImageUpload`, `NewPetForm`, etc.) and `src/components/ui/` (Shadcn UI primitives)
-- `src/lib/` — Shared utilities (`utils.ts`)
+- `src/components/` — Feature components (`ImageUpload`, `NewPetForm`, `NavbarAuth`, `SignInForm`, `SignUpForm`, `SignOutButton`, etc.) and `src/components/ui/` (Shadcn UI primitives)
+- `src/lib/` — Shared utilities (`utils.ts`, `auth.ts`, `auth-client.ts`, `rate-limit.ts`)
 - `src/db/` — PostgreSQL + Drizzle ORM (`index.ts`, `schema.ts`)
-- `docs/` — Project documentation (`ARCHITECTURE.md`, `DESCISIONS.md`, `BUG_REPORT.md`)
+- `docs/` — Project documentation (`ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`)
 
 ## Rendering & Component Model
 
-- **Server Components by default:** `RootLayout`, `HomePage`, `PetListWithFilters`, `NewPetPage`, `PetDetailPage`, `PetCard`, and `PetStatusBadge` are React Server Components.
-- **Client leaves:** `"use client"` is isolated to interactive forms, uploaders, and mutation triggers (`NewPetForm`, `ImageUpload`, `PetDetailView`).
-- **Cache Components (`cacheComponents: true`):** Dynamic `await searchParams` in `src/app/page.tsx` and `await params` in `src/app/posts/[id]/page.tsx` run inside inner async components wrapped in `<Suspense>` so static shells stream immediately.
+- **Server Components by default:** `RootLayout`, `NavbarAuth`, `HomePage`, `PetListWithFilters`, `NewPetPage`, `PetDetailPage`, `PetCard`, `PetStatusBadge`, `SignInPage`, and `SignUpPage` are React Server Components.
+- **Client leaves:** `"use client"` is isolated to interactive forms, uploaders, auth actions, and mutation triggers (`NewPetForm`, `ImageUpload`, `PetDetailView`, `SignInForm`, `SignUpForm`, `SignOutButton`).
+- **Cache Components (`cacheComponents: true`):** Dynamic `await searchParams` in `src/app/page.tsx`, `await params` + `await headers()` in `src/app/posts/[id]/page.tsx`, and `await headers()` in `NavbarAuth` (`src/app/layout.tsx`) and `ProtectedNewPetForm` (`src/app/posts/new/page.tsx`) run inside async Server Components wrapped in `<Suspense>` so static shells stream immediately.
 
 ## Data Layer (`src/db/`, Media & Server Actions)
 
 - **Connection (`src/db/index.ts`):** `pg` `Pool` singleton cached on `globalThis` in development, wrapped by `drizzle(pool, { schema })`.
-- **Schema (`src/db/schema.ts`):**
-  - Enums: `species` (`dog` | `cat`), `post_status` (`missing` | `found`)
-  - `posts`: `uuid` PK, pet details, `last_seen_location`, `last_seen_date`, `contact_info`, `image_url`, `image_file_id`, `status`, plus nullable `user_id` (M4)
-  - `comments`: `uuid` PK, `post_id` FK -> `posts.id` (cascade delete), `author_name`, `content`, plus nullable `user_id` (M4)
 - **Reads:** `src/app/page.tsx` and `src/app/posts/[id]/page.tsx` query PostgreSQL directly via Drizzle (`db.query.posts`).
 - **Image Uploads (`src/app/api/upload-auth/route.ts` & `src/components/image-upload.tsx`):** The client requests short-lived upload credentials (`token`, `expire`, `signature`, `publicKey`) from `/api/upload-auth` and uploads directly to ImageKit (`/pawfinder`), then passes `imageUrl` and `imageFileId` into `createPost`. `ik.imagekit.io` is whitelisted in `next.config.ts` (`images.remotePatterns`).
 - **Mutations (`src/actions/posts.ts`):** `createPost` (Zod-validated + `revalidatePath` + `redirect`), `markPostAsFound`, and `addComment` (Zod-validated + `revalidatePath`).
+- **Auth & Ownership (`src/lib/auth.ts`):** Better Auth (`emailAndPassword`) with `auth.api.getSession({ headers: await headers() })` on the server; `createPost` and `addComment` derive `userId`/`authorName` from `session.user`, `markPostAsFound` enforces non-null `session.user.id === post.userId`, and comments with `userId === null` render as `"Deleted user"`.
+- **Rate Limiting (`src/lib/rate-limit.ts` & `src/lib/auth.ts`):** Better Auth database rate limiting (`rate_limit` table) protects `/sign-in/email` and `/sign-up/email` (`5` req / `60s`), while `checkRateLimit` (`rate_limits` table) protects `/api/upload-auth` (`10` / `10m`), `createPost` (`5` / `1h`), and `addComment` (`10` / `5m`), returning `{ error }` on limit.
+
+## Database Model (`src/db/schema.ts`)
+
+### Enums
+
+| Enum | Values |
+| --- | --- |
+| `species` | `dog`, `cat` |
+| `post_status` | `missing`, `found` |
+
+### Application Tables
+
+#### `posts`
+
+| Column | Type | Constraints |
+| --- | --- | --- |
+| `id` | `uuid` | PK, `defaultRandom()` |
+| `pet_name` | `text` | `not null` |
+| `species` | `species` | `not null` |
+| `breed` | `text` | nullable |
+| `description` | `text` | `not null` |
+| `last_seen_location` | `text` | `not null` |
+| `last_seen_date` | `timestamp` | `not null` |
+| `contact_info` | `text` | `not null` |
+| `image_url` | `text` | `not null` |
+| `image_file_id` | `text` | nullable |
+| `status` | `post_status` | `not null`, default `'missing'` |
+| `user_id` | `text` | FK -> `user.id` (`onDelete: 'set null'`), nullable |
+| `created_at` | `timestamp` | `not null`, `defaultNow()` |
+| `updated_at` | `timestamp` | `not null`, `defaultNow()` |
+
+#### `comments`
+
+| Column | Type | Constraints |
+| --- | --- | --- |
+| `id` | `uuid` | PK, `defaultRandom()` |
+| `post_id` | `uuid` | `not null`, FK -> `posts.id` (`onDelete: 'cascade'`) |
+| `user_id` | `text` | FK -> `user.id` (`onDelete: 'set null'`), nullable |
+| `author_name` | `text` | `not null` |
+| `content` | `text` | `not null` |
+| `created_at` | `timestamp` | `not null`, `defaultNow()` |
+
+#### `rate_limits`
+
+| Column | Type | Constraints |
+| --- | --- | --- |
+| `key` | `text` | PK (`<action>:<userId>`) |
+| `count` | `integer` | `not null` |
+| `reset_at` | `timestamp` | `not null` |
+
+### Better Auth Tables
+
+| Table | Purpose | Key Columns |
+| --- | --- | --- |
+| `user` | Registered accounts | `id` (PK), `name`, `email` (unique), `email_verified`, `image`, `created_at`, `updated_at` |
+| `session` | Active user sessions | `id` (PK), `token` (unique), `expires_at`, `user_id` (FK -> `user.id`, cascade, indexed), `ip_address`, `user_agent` |
+| `account` | Auth provider credentials | `id` (PK), `account_id`, `provider_id`, `user_id` (FK -> `user.id`, cascade, indexed), `password`, tokens |
+| `verification` | Verification tokens | `id` (PK), `identifier` (indexed), `value`, `expires_at` |
+| `rate_limit` | Auth endpoint rate limits | `id` (PK), `key` (unique), `count`, `last_request` (`bigint`) |

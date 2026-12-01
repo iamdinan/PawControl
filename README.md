@@ -7,7 +7,8 @@ A community web app for posting and finding missing cats and dogs.
 - **Framework:** Next.js 16 (App Router, TypeScript)
 - **UI:** Tailwind CSS + Shadcn UI (`@base-ui/react`, `lucide-react`)
 - **Database:** PostgreSQL + Drizzle ORM + Zod
-- **Planned:** ImageKit.io (Milestone 3), Better Auth (Milestone 4)
+- **Auth:** Better Auth (email & password + database-backed rate limiting)
+- **Images:** ImageKit.io (`@imagekit/next`)
 
 ## Getting Started
 
@@ -17,17 +18,20 @@ A community web app for posting and finding missing cats and dogs.
    npm install
    ```
 
-2. Create `.env.local` in the project root with your PostgreSQL connection string:
+2. Create `.env.local` in the project root with the required environment variables:
 
    ```env
    DATABASE_URL="postgresql://..."
+   BETTER_AUTH_SECRET="your-secret"
+   BETTER_AUTH_URL="http://localhost:3000"
+   NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY="your-imagekit-public-key"
+   IMAGEKIT_PRIVATE_KEY="your-imagekit-private-key"
    ```
 
-3. Push the Drizzle schema and seed sample data:
+3. Push the Drizzle schema to PostgreSQL:
 
    ```bash
    npx drizzle-kit push
-   node src/db/seed.ts
    ```
 
 4. Start the development server:
@@ -48,5 +52,5 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 
 - `PLAN.md` — Milestone roadmap and tasks
 - `docs/ARCHITECTURE.md` — Project structure, rendering model, and data layer
-- `docs/DESCISIONS.md` — Major architectural and design choices
+- `docs/DECISIONS.md` — Major architectural and design choices
 - `docs/BUG_REPORT.md` — Resolved bugs and root causes

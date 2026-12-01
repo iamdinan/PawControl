@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Calendar, CheckCircle2, MapPin, Phone } from "lucide-react";
 
 import { PetStatusBadge } from "@/components/pet-status-badge";
@@ -14,7 +15,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -26,6 +26,8 @@ import type { Comment, Post } from "@/db/schema";
 
 interface PetDetailViewProps {
   post: Post & { comments: Comment[] };
+  isOwner: boolean;
+  currentUserName: string | null;
 }
 
 const INITIAL_COMMENT_STATE: AddCommentState = {};
@@ -33,7 +35,11 @@ const INITIAL_COMMENT_STATE: AddCommentState = {};
 /**
  * Interactive pet detail view wired to Server Actions for status updates and comments.
  */
-export function PetDetailView({ post }: PetDetailViewProps) {
+export function PetDetailView({
+  post,
+  isOwner,
+  currentUserName,
+}: PetDetailViewProps) {
   const [isMarkingFound, startMarkFoundTransition] = React.useTransition();
   const [markFoundError, setMarkFoundError] = React.useState<string | null>(
     null
@@ -154,7 +160,7 @@ export function PetDetailView({ post }: PetDetailViewProps) {
                 </p>
               )}
 
-              {post.status === "missing" && (
+              {post.status === "missing" && isOwner && (
                 <Button
                   className="w-full"
                   disabled={isMarkingFound}
@@ -182,53 +188,64 @@ export function PetDetailView({ post }: PetDetailViewProps) {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form ref={commentFormRef} action={commentAction} className="space-y-4">
-              {commentState.error && (
-                <p
-                  role="alert"
-                  className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
-                >
-                  {commentState.error}
+            {currentUserName ? (
+              <form
+                ref={commentFormRef}
+                action={commentAction}
+                className="space-y-4"
+              >
+                {commentState.error && (
+                  <p
+                    role="alert"
+                    className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                  >
+                    {commentState.error}
+                  </p>
+                )}
+
+                <p className="text-xs text-muted-foreground">
+                  Posting as{" "}
+                  <span className="font-medium text-foreground">
+                    {currentUserName}
+                  </span>
                 </p>
-              )}
 
-              <div className="space-y-2">
-                <Label htmlFor="comment-author">Your Name</Label>
-                <Input
-                  id="comment-author"
-                  name="authorName"
-                  required
-                  placeholder="e.g. Jordan Lee"
-                />
-                {commentState.fieldErrors?.authorName?.[0] && (
-                  <p className="text-xs text-destructive">
-                    {commentState.fieldErrors.authorName[0]}
-                  </p>
-                )}
-              </div>
+                <div className="space-y-2">
+                  <Label htmlFor="comment-content">Comment</Label>
+                  <Textarea
+                    id="comment-content"
+                    name="content"
+                    required
+                    rows={3}
+                    placeholder="Share where and when you saw this pet..."
+                  />
+                  {commentState.fieldErrors?.content?.[0] && (
+                    <p className="text-xs text-destructive">
+                      {commentState.fieldErrors.content[0]}
+                    </p>
+                  )}
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="comment-content">Comment</Label>
-                <Textarea
-                  id="comment-content"
-                  name="content"
-                  required
-                  rows={3}
-                  placeholder="Share where and when you saw this pet..."
-                />
-                {commentState.fieldErrors?.content?.[0] && (
-                  <p className="text-xs text-destructive">
-                    {commentState.fieldErrors.content[0]}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex justify-end">
-                <Button type="submit" disabled={isPostingComment}>
-                  {isPostingComment ? "Posting..." : "Post Comment"}
+                <div className="flex justify-end">
+                  <Button type="submit" disabled={isPostingComment}>
+                    {isPostingComment ? "Posting..." : "Post Comment"}
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                <p className="text-sm text-muted-foreground">
+                  Sign in to share a sighting or comment.
+                </p>
+                <Button
+                  size="sm"
+                  nativeButton={false}
+                  render={<Link href="/sign-in" />}
+                >
+                  Sign In
                 </Button>
               </div>
-            </form>
+            )}
           </CardContent>
         </Card>
 
@@ -243,7 +260,11 @@ export function PetDetailView({ post }: PetDetailViewProps) {
             {post.comments.map((comment) => (
               <Card key={comment.id} size="sm">
                 <CardHeader>
-                  <CardTitle>{comment.authorName}</CardTitle>
+                  <CardTitle>
+                    {comment.userId && comment.authorName
+                      ? comment.authorName
+                      : "Deleted user"}
+                  </CardTitle>
                   <CardDescription>
                     {new Date(comment.createdAt).toLocaleDateString("en-US", {
                       month: "short",

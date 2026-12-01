@@ -27,3 +27,14 @@ Tracks major architectural and design choices made during development.
 
 1. **Direct browser-to-ImageKit uploads**: Used `getUploadAuthParams` in `src/app/api/upload-auth/route.ts` to issue short-lived upload signatures while uploading files directly from `src/components/image-upload.tsx` to ImageKit (`/pawfinder`), avoiding Next.js server body-size limits.
 2. **Require ImageKit host in `createPost`**: Validated that `imageUrl` is a valid URL on `ik.imagekit.io` and `imageFileId` is present before inserting into PostgreSQL.
+
+## Milestone 4: Authentication (Better Auth)
+
+1. **Intentionally nullable `userId` with `onDelete: "set null"`**: Merged Better Auth's generated tables (`user`, `session`, `account`, `verification`) into `src/db/schema.ts` and linked `posts.userId` and `comments.userId` to `user.id` with `onDelete: "set null"`. This preserves community posts, sightings, and seeded records if an account is deleted; all new writes still require an authenticated `session.user.id`, `null` `userId` rows never pass ownership checks, and the UI displays `"Deleted user"` when `userId` is `null`.
+2. **Server-side session checks inside `<Suspense>`**: Wrapped `NavbarAuth` (`src/app/layout.tsx`) and `ProtectedNewPetForm` (`src/app/posts/new/page.tsx`) in `<Suspense>` so `auth.api.getSession({ headers: await headers() })` works cleanly with `cacheComponents: true`, paired with `router.refresh()` after client sign-in/sign-up/sign-out.
+3. **Server-derived identity and ownership**: `createPost` and `addComment` derive `userId` and `authorName` from `session.user` on the server, and `markPostAsFound` enforces `session.user.id === post.userId` on both the UI and the database update.
+
+## Milestone 5: Rate Limiting
+
+1. **PostgreSQL-backed two-table rate limiting (`rate_limit` + `rate_limits`)**: Used Neon PostgreSQL instead of in-memory counters (which reset on serverless restarts) or Redis (premature external dependency), keeping Better Auth's `rate_limit` table (`storage: "database"`, IP + route scoped) separate from PawFinder's `rate_limits` table (`user.id` + action scoped) so future Better Auth schema updates cannot break app queries.
+2. **Atomic SQL windows (`src/lib/rate-limit.ts`)**: Implemented `checkRateLimit` with a single `INSERT ... ON CONFLICT DO UPDATE` using PostgreSQL `NOW()` to avoid race conditions and Node-vs-database clock skew, while keeping a clean seam to swap `src/lib/rate-limit.ts` and Better Auth `secondaryStorage` to Redis later without changing route handlers or Server Actions.

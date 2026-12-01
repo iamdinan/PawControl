@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { db } from "@/db";
 import { comments, posts } from "@/db/schema";
+import { auth } from "@/lib/auth";
 
 export default function PetDetailPage({
   params,
@@ -52,18 +54,33 @@ async function PetDetailContent({
     notFound();
   }
 
-  const post = await db.query.posts.findFirst({
-    where: eq(posts.id, parsedId.data),
-    with: {
-      comments: {
-        orderBy: [desc(comments.createdAt)],
+  const [post, session] = await Promise.all([
+    db.query.posts.findFirst({
+      where: eq(posts.id, parsedId.data),
+      with: {
+        comments: {
+          orderBy: [desc(comments.createdAt)],
+        },
       },
-    },
-  });
+    }),
+    auth.api.getSession({
+      headers: await headers(),
+    }),
+  ]);
 
   if (!post) {
     notFound();
   }
 
-  return <PetDetailView post={post} />;
+  const isOwner = Boolean(
+    session?.user.id && post.userId && post.userId === session.user.id
+  );
+
+  return (
+    <PetDetailView
+      post={post}
+      isOwner={isOwner}
+      currentUserName={session?.user.name ?? null}
+    />
+  );
 }

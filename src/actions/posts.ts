@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
 import { comments, posts } from "@/db/schema";
+import { auth } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const createPostSchema = z.object({
   petName: z.string().trim().min(1, "Pet name is required").max(100),
@@ -68,7 +71,6 @@ const createPostSchema = z.object({
 });
 
 const addCommentSchema = z.object({
-  authorName: z.string().trim().min(1, "Your name is required").max(100),
   content: z.string().trim().min(1, "Comment cannot be empty").max(1000),
 });
 
@@ -97,13 +99,36 @@ export type CreatePostState = {
 export type AddCommentState = {
   error?: string;
   success?: boolean;
-  fieldErrors?: Partial<Record<"authorName" | "content", string[]>>;
+  fieldErrors?: Partial<Record<"content", string[]>>;
 };
 
 export async function createPost(
   _prevState: CreatePostState,
   formData: FormData
 ): Promise<CreatePostState> {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user.id) {
+    return {
+      error: "You must be signed in to report a missing pet.",
+    };
+  }
+
+  const rateLimit = await checkRateLimit(
+    `create-post:${session.user.id}`,
+    5,
+    3600
+  );
+
+  if (!rateLimit.allowed) {
+    return {
+      error:
+        "You have reached the limit for reporting missing pets. Please try again later.",
+    };
+  }
+
   const rawValues: CreatePostValues = {
     petName: String(formData.get("petName") ?? ""),
     species: String(formData.get("species") ?? "dog"),
@@ -159,6 +184,7 @@ export async function createPost(
         contactInfo: `${data.contactName} — ${data.contactPhone}`,
         imageUrl: data.imageUrl,
         imageFileId: data.imageFileId,
+        userId: session.user.id,
       })
       .returning({ id: posts.id });
 
@@ -178,19 +204,47 @@ export async function createPost(
 export async function markPostAsFound(
   postId: string
 ): Promise<{ error?: string }> {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user.id) {
+    return { error: "You must be signed in to update this post." };
+  }
+
   const parsedId = uuidSchema.safeParse(postId);
   if (!parsedId.success) {
     return { error: "Invalid post ID." };
   }
 
   try {
+    const existingPost = await db.query.posts.findFirst({
+      where: eq(posts.id, parsedId.data),
+      columns: { id: true, userId: true },
+    });
+
+    if (!existingPost) {
+      return { error: "Post not found." };
+    }
+
+    const isOwner = Boolean(
+      session?.user.id &&
+        existingPost.userId &&
+        existingPost.userId === session.user.id
+    );
+    if (!isOwner) {
+      return { error: "Only the post owner can mark this pet as found." };
+    }
+
     const [updated] = await db
       .update(posts)
       .set({
         status: "found",
         updatedAt: new Date(),
       })
-      .where(eq(posts.id, parsedId.data))
+      .where(
+        and(eq(posts.id, parsedId.data), eq(posts.userId, session.user.id))
+      )
       .returning({ id: posts.id });
 
     if (!updated) {
@@ -211,13 +265,33 @@ export async function addComment(
   _prevState: AddCommentState,
   formData: FormData
 ): Promise<AddCommentState> {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user.id) {
+    return { error: "You must be signed in to post a comment." };
+  }
+
+  const rateLimit = await checkRateLimit(
+    `add-comment:${session.user.id}`,
+    10,
+    300
+  );
+
+  if (!rateLimit.allowed) {
+    return {
+      error:
+        "You are commenting too quickly. Please wait a few minutes and try again.",
+    };
+  }
+
   const parsedId = uuidSchema.safeParse(postId);
   if (!parsedId.success) {
     return { error: "Invalid post ID." };
   }
 
   const parsed = addCommentSchema.safeParse({
-    authorName: formData.get("authorName"),
     content: formData.get("content"),
   });
 
@@ -240,7 +314,8 @@ export async function addComment(
 
     await db.insert(comments).values({
       postId: parsedId.data,
-      authorName: parsed.data.authorName,
+      userId: session.user.id,
+      authorName: session.user.name,
       content: parsed.data.content,
     });
   } catch (error) {
