@@ -87,3 +87,20 @@
   - `createPost` in `src/actions/posts.ts` (5 posts / 1 hour per user)
   - `addComment` in `src/actions/posts.ts` (10 comments / 5 min per user)
 - [x] Show clear, user-friendly error messages in the UI when rate limits are hit (both on auth forms and post/comment forms)
+
+### Milestone 6: CI/CD & Production Deployment
+
+- [ ] **CI Workflow (GitHub Actions):**
+  - Add `.github/workflows/ci.yml` triggered on pushes and Pull Requests targeting `main`
+  - Run `npm ci`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` using safe dummy build-time env vars
+  - Enable GitHub Branch Protection on `main` requiring the CI check to pass before merging
+- [ ] **Database Isolation & Migrations (Neon + Drizzle):**
+  - Separate Neon into `main` (production) and `dev` (local/preview) database branches
+  - Transition from `drizzle-kit push` to versioned SQL migrations (`drizzle-kit generate` + `drizzle-kit migrate`) and commit the baseline `drizzle/` migration folder
+  - Add a `db:migrate` script to `package.json`
+- [ ] **CD & Hosting (Vercel):**
+  - Connect the GitHub repo to Vercel with automatic Preview deployments on PRs and Production deployments on `main`
+  - Configure scoped Production and Preview environment variables (`DATABASE_URL`, ImageKit keys, fresh `BETTER_AUTH_SECRET`, and live `BETTER_AUTH_URL`)
+  - Automate `drizzle-kit migrate` on Production deployments
+- [ ] **End-to-End Pipeline Verification:**
+  - Open a test PR from `dev` → `main`, verify CI passes and the Vercel Preview URL works, merge to `main`, and smoke-test sign-up, ImageKit upload, commenting, and rate limiting on the live production URL
