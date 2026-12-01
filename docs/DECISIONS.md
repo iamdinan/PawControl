@@ -33,3 +33,7 @@ Tracks major architectural and design choices made during development.
 1. **Single Drizzle schema (`src/db/schema.ts`) with nullable `userId` FKs**: Merged Better Auth's generated tables (`user`, `session`, `account`, `verification`) into `src/db/schema.ts` and linked `posts.userId` and `comments.userId` to `user.id` with `onDelete: "set null"` so existing seeded records without an owner remain valid.
 2. **Server-side session checks inside `<Suspense>`**: Wrapped `NavbarAuth` (`src/app/layout.tsx`) and `ProtectedNewPetForm` (`src/app/posts/new/page.tsx`) in `<Suspense>` so `auth.api.getSession({ headers: await headers() })` works cleanly with `cacheComponents: true`, paired with `router.refresh()` after client sign-in/sign-up/sign-out.
 3. **Server-derived identity and ownership**: `createPost` and `addComment` derive `userId` and `authorName` from `session.user` on the server, and `markPostAsFound` enforces `session.user.id === post.userId` on both the UI and the database update.
+
+## Milestone 5: Rate Limiting
+
+1. **PostgreSQL-backed rate limiting (`rate_limit` + `rate_limits`)**: Used Better Auth's `storage: "database"` for auth endpoints and an atomic `INSERT ... ON CONFLICT DO UPDATE` helper (`src/lib/rate-limit.ts`) using PostgreSQL `NOW()` for app actions (`/api/upload-auth`, `createPost`, `addComment`), avoiding external Redis dependencies and Node-vs-DB clock skew.

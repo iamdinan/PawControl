@@ -9,6 +9,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { comments, posts } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const createPostSchema = z.object({
   petName: z.string().trim().min(1, "Pet name is required").max(100),
@@ -112,6 +113,19 @@ export async function createPost(
   if (!session) {
     return {
       error: "You must be signed in to report a missing pet.",
+    };
+  }
+
+  const rateLimit = await checkRateLimit(
+    `create-post:${session.user.id}`,
+    5,
+    3600
+  );
+
+  if (!rateLimit.allowed) {
+    return {
+      error:
+        "You have reached the limit for reporting missing pets. Please try again later.",
     };
   }
 
@@ -252,6 +266,19 @@ export async function addComment(
 
   if (!session) {
     return { error: "You must be signed in to post a comment." };
+  }
+
+  const rateLimit = await checkRateLimit(
+    `add-comment:${session.user.id}`,
+    10,
+    300
+  );
+
+  if (!rateLimit.allowed) {
+    return {
+      error:
+        "You are commenting too quickly. Please wait a few minutes and try again.",
+    };
   }
 
   const parsedId = uuidSchema.safeParse(postId);

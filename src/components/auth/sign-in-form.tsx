@@ -39,7 +39,11 @@ export function SignInForm() {
       });
 
       if (result.error) {
-        setError(result.error.message ?? "Invalid email or password.");
+        setError(
+          result.error.status === 429
+            ? "Too many sign-in attempts. Please try again sometime later."
+            : (result.error.message ?? "Invalid email or password."),
+        );
         return;
       }
 

@@ -41,7 +41,11 @@ export function SignUpForm() {
       });
 
       if (result.error) {
-        setError(result.error.message ?? "Unable to create account.");
+        setError(
+          result.error.status === 429
+            ? "Too many sign-up attempts. Please wait a minute and try again."
+            : (result.error.message ?? "Unable to create account.")
+        );
         return;
       }
 

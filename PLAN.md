@@ -1,6 +1,6 @@
 # PawFinder - Development Plan
 
-## Current Milestone: 4: Authentication (Better Auth)
+## Current Milestone: 5: Rate Limiting
 
 ### Milestone 0: UI-Only Prototype (Completed)
 
@@ -76,3 +76,14 @@
   - Require a valid session in `/api/upload-auth`, `createPost`, and `createComment`
   - Pull `userId` and `authorName` from `session.user` on the server instead of form inputs
 - [x] Enforce ownership on "Mark as Found": only show the button to the post owner and verify `session.user.id === post.userId` inside `markPostFound`
+
+### Milestone 5: Rate Limiting
+
+- [x] Enable Better Auth built-in rate limiting in `src/lib/auth.ts` (`enabled: true`, `storage: "database"`, stricter `customRules` on `/sign-in/email` and `/sign-up/email`, and `"/get-session": false`)
+- [x] Run `npx auth@latest generate` to add the `rateLimit` table to `src/db/schema.ts`, add an app `rate_limits` table (`key`, `count`, `reset_at`), and push to Neon (`npx drizzle-kit push`)
+- [x] Create `src/lib/rate-limit.ts` with an atomic PostgreSQL `checkRateLimit(key, max, windowSeconds)` helper
+- [x] Apply `checkRateLimit` to:
+  - `src/app/api/upload-auth/route.ts` (10 requests / 10 min per user, returning `429` on limit)
+  - `createPost` in `src/actions/posts.ts` (5 posts / 1 hour per user)
+  - `createComment` in `src/actions/posts.ts` (10 comments / 5 min per user)
+- [x] Show clear, user-friendly error messages in the UI when rate limits are hit (both on auth forms and post/comment forms)

@@ -48,5 +48,5 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 
 - `PLAN.md` — Milestone roadmap and tasks
 - `docs/ARCHITECTURE.md` — Project structure, rendering model, and data layer
-- `docs/DESCISIONS.md` — Major architectural and design choices
+- `docs/DECISIONS.md` — Major architectural and design choices
 - `docs/BUG_REPORT.md` — Resolved bugs and root causes

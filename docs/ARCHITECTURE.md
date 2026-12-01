@@ -7,9 +7,9 @@ Overview of PawFinder's current structure, rendering model, and data layer.
 - `src/app/` — Next.js App Router routes, layouts, and API route handlers (`/`, `/posts/new`, `/posts/[id]`, `/sign-in`, `/sign-up`, `/api/upload-auth`, `/api/auth/[...all]`)
 - `src/actions/` — Next.js Server Actions (`posts.ts`)
 - `src/components/` — Feature components (`ImageUpload`, `NewPetForm`, `NavbarAuth`, `SignInForm`, `SignUpForm`, `SignOutButton`, etc.) and `src/components/ui/` (Shadcn UI primitives)
-- `src/lib/` — Shared utilities (`utils.ts`, `auth.ts`, `auth-client.ts`)
+- `src/lib/` — Shared utilities (`utils.ts`, `auth.ts`, `auth-client.ts`, `rate-limit.ts`)
 - `src/db/` — PostgreSQL + Drizzle ORM (`index.ts`, `schema.ts`)
-- `docs/` — Project documentation (`ARCHITECTURE.md`, `DESCISIONS.md`, `BUG_REPORT.md`)
+- `docs/` — Project documentation (`ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`)
 
 ## Rendering & Component Model
 
@@ -21,7 +21,8 @@ Overview of PawFinder's current structure, rendering model, and data layer.
 
 - **Connection (`src/db/index.ts`):** `pg` `Pool` singleton cached on `globalThis` in development, wrapped by `drizzle(pool, { schema })`.
 - **Schema (`src/db/schema.ts`):**
-  - Auth tables (Better Auth): `user`, `session`, `account`, `verification`
+  - Auth tables (Better Auth): `user`, `session`, `account`, `verification`, `rate_limit`
+  - App rate limiting: `rate_limits` (`key` text PK, `count` integer, `reset_at` timestamp)
   - Enums: `species` (`dog` | `cat`), `post_status` (`missing` | `found`)
   - `posts`: `uuid` PK, pet details, `last_seen_location`, `last_seen_date`, `contact_info`, `image_url`, `image_file_id`, `status`, plus nullable `user_id` FK -> `user.id` (`onDelete: 'set null'`)
   - `comments`: `uuid` PK, `post_id` FK -> `posts.id` (cascade delete), `author_name`, `content`, plus nullable `user_id` FK -> `user.id` (`onDelete: 'set null'`)
