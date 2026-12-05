@@ -1,6 +1,6 @@
 # PawFinder - Development Plan
 
-## Current Milestone: 6: Continuous Integration (GitHub Actions)
+## Current Milestone: 7: Database Isolation & Migrations (Neon + Drizzle)
 
 ### Milestone 0: UI-Only Prototype (Completed)
 
@@ -95,11 +95,11 @@
 - [x] Push a deliberate type error on a branch to see CI fail, then fix it and see CI pass
 - [x] Enable GitHub Branch Protection on `main` requiring the CI check to pass before merging
 
-### Milestone 7: Database Isolation & Migrations (Neon + Drizzle)
+### Milestone 7: Database Isolation & Migrations (Neon + Drizzle) (Completed)
 
-- [ ] Separate Neon into `main` (production) and `dev` (local/preview) database branches
-- [ ] Transition from `drizzle-kit push` to versioned SQL migrations (`drizzle-kit generate` + `drizzle-kit migrate`) and commit the baseline `drizzle/` migration folder
-- [ ] Add a `db:migrate` script to `package.json`
+- [x] Separate Neon into `main` (production) and `dev` (local/preview) database branches
+- [x] Transition from `drizzle-kit push` to versioned SQL migrations (`drizzle-kit generate` + `drizzle-kit migrate`) and commit the baseline `drizzle/` migration folder
+- [x] Add a `db:migrate` script to `package.json`
 
 ### Milestone 8: Testing (Playwright)
 
@@ -110,6 +110,7 @@
 - [ ] Write one E2E test (`tests/e2e/create-post.spec.ts`): sign up → create a post → see it on the home page → add a comment
   - Fake the ImageKit upload with `page.route()` so tests never hit the real ImageKit account
   - Reuse one signed-in session (`storageState`) so tests do not trip the sign-up/post rate limits
+- [ ] Add a migration drift check to the `checks` job in `ci.yml`: run `npx drizzle-kit generate` and fail if it creates new files in `drizzle/` (catches `schema.ts` changes without a committed migration)
 - [ ] Add a Playwright job to `ci.yml`: start a throwaway Postgres service container, run `npm run db:migrate`, install Chromium, run `npm run test:e2e`, and upload the HTML report as an artifact on failure
 
 ### Milestone 9: Continuous Deployment & Production (Vercel)
