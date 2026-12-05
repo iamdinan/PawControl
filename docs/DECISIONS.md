@@ -44,3 +44,9 @@ Tracks major architectural and design choices made during development.
 1. **Dummy build-time env vars in `ci.yml`**: Gave CI fake `DATABASE_URL`, Better Auth, and ImageKit values instead of GitHub Secrets, since `next build` only needs the variables to exist and no page queries the database at build time. CI therefore holds no real credentials.
 2. **`next typegen` before `tsc`**: Generated route types explicitly so the standalone type-check runs on a clean checkout, keeping type errors reported as their own CI step before the slower build.
 3. **Ruleset on `main` with 0 required approvals and no bypass**: A PR and a green `Type-check, lint, build` check are required to merge, with no bypass actors. Approvals stay at `0` because GitHub does not allow approving your own PR on a solo project; the CI check is the gate.
+
+## Milestone 7: Database Isolation & Migrations (Neon + Drizzle)
+
+1. **Separate Neon branches (`main` and `dev`)**: Production data lives on `main`, while local development and previews use a `dev` branch copied from it. Schema experiments and test data can no longer reach real users.
+2. **Versioned migrations instead of `drizzle-kit push`**: Schema changes are generated as SQL files in `drizzle/` and applied with `npm run db:migrate`. This gives a reviewable history in Git and the same repeatable steps for every environment (local, CI, production).
+3. **Baseline marked as applied, not run**: The existing databases were built with `push`, so `0000_baseline.sql` is recorded in `drizzle.__drizzle_migrations` (file hash and journal timestamp) instead of being executed. This avoids "already exists" errors without dropping data, and fresh databases still run the baseline normally.

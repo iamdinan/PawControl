@@ -1,6 +1,6 @@
 # PawFinder - Development Plan
 
-## Current Milestone: 6: Continuous Integration (GitHub Actions)
+## Current Milestone: 7: Database Isolation & Migrations (Neon + Drizzle)
 
 ### Milestone 0: UI-Only Prototype (Completed)
 
@@ -95,11 +95,11 @@
 - [x] Push a deliberate type error on a branch to see CI fail, then fix it and see CI pass
 - [x] Enable GitHub Branch Protection on `main` requiring the CI check to pass before merging
 
-### Milestone 7: Database Isolation & Migrations (Neon + Drizzle)
+### Milestone 7: Database Isolation & Migrations (Neon + Drizzle) (Completed)
 
-- [ ] Separate Neon into `main` (production) and `dev` (local/preview) database branches
-- [ ] Transition from `drizzle-kit push` to versioned SQL migrations (`drizzle-kit generate` + `drizzle-kit migrate`) and commit the baseline `drizzle/` migration folder
-- [ ] Add a `db:migrate` script to `package.json`
+- [x] Separate Neon into `main` (production) and `dev` (local/preview) database branches
+- [x] Transition from `drizzle-kit push` to versioned SQL migrations (`drizzle-kit generate` + `drizzle-kit migrate`) and commit the baseline `drizzle/` migration folder
+- [x] Add a `db:migrate` script to `package.json`
 
 ### Milestone 8: Testing (Playwright)
 

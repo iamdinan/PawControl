@@ -19,6 +19,7 @@
 
 # production
 /build
+/production_db_string.txt
 
 # misc
 .DS_Store
