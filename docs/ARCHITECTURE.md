@@ -10,6 +10,7 @@ Overview of PawFinder's current structure, rendering model, and data layer.
 - `src/lib/` — Shared utilities (`utils.ts`, `auth.ts`, `auth-client.ts`, `rate-limit.ts`)
 - `src/db/` — PostgreSQL + Drizzle ORM (`index.ts`, `schema.ts`)
 - `docs/` — Project documentation (`ARCHITECTURE.md`, `DECISIONS.md`, `BUG_REPORT.md`)
+- `.github/workflows/` — GitHub Actions CI (`ci.yml`)
 
 ## Rendering & Component Model
 
@@ -25,6 +26,12 @@ Overview of PawFinder's current structure, rendering model, and data layer.
 - **Mutations (`src/actions/posts.ts`):** `createPost` (Zod-validated + `revalidatePath` + `redirect`), `markPostAsFound`, and `addComment` (Zod-validated + `revalidatePath`).
 - **Auth & Ownership (`src/lib/auth.ts`):** Better Auth (`emailAndPassword`) with `auth.api.getSession({ headers: await headers() })` on the server; `createPost` and `addComment` derive `userId`/`authorName` from `session.user`, `markPostAsFound` enforces non-null `session.user.id === post.userId`, and comments with `userId === null` render as `"Deleted user"`.
 - **Rate Limiting (`src/lib/rate-limit.ts` & `src/lib/auth.ts`):** Better Auth database rate limiting (`rate_limit` table) protects `/sign-in/email` and `/sign-up/email` (`5` req / `60s`), while `checkRateLimit` (`rate_limits` table) protects `/api/upload-auth` (`10` / `10m`), `createPost` (`5` / `1h`), and `addComment` (`10` / `5m`), returning `{ error }` on limit.
+
+## Continuous Integration (`.github/workflows/ci.yml`)
+
+- **Trigger:** Pushes and Pull Requests targeting `main`.
+- **Job (`checks`, Ubuntu, Node 24):** `npm ci` → `npx next typegen` → `npx tsc --noEmit` → `npm run lint` → `npm run build`.
+- **Env:** Dummy values for `DATABASE_URL`, Better Auth, and ImageKit vars; the build never connects to a real service.
 
 ## Database Model (`src/db/schema.ts`)
 

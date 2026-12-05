@@ -38,3 +38,8 @@ Tracks major architectural and design choices made during development.
 
 1. **PostgreSQL-backed two-table rate limiting (`rate_limit` + `rate_limits`)**: Used Neon PostgreSQL instead of in-memory counters (which reset on serverless restarts) or Redis (premature external dependency), keeping Better Auth's `rate_limit` table (`storage: "database"`, IP + route scoped) separate from PawFinder's `rate_limits` table (`user.id` + action scoped) so future Better Auth schema updates cannot break app queries.
 2. **Atomic SQL windows (`src/lib/rate-limit.ts`)**: Implemented `checkRateLimit` with a single `INSERT ... ON CONFLICT DO UPDATE` using PostgreSQL `NOW()` to avoid race conditions and Node-vs-database clock skew, while keeping a clean seam to swap `src/lib/rate-limit.ts` and Better Auth `secondaryStorage` to Redis later without changing route handlers or Server Actions.
+
+## Milestone 6: Continuous Integration (GitHub Actions)
+
+1. **Dummy build-time env vars in `ci.yml`**: Gave CI fake `DATABASE_URL`, Better Auth, and ImageKit values instead of GitHub Secrets, since `next build` only needs the variables to exist and no page queries the database at build time. CI therefore holds no real credentials.
+2. **`next typegen` before `tsc`**: Generated route types explicitly so the standalone type-check runs on a clean checkout, keeping type errors reported as their own CI step before the slower build.
