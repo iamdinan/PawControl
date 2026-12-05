@@ -88,12 +88,12 @@
   - `addComment` in `src/actions/posts.ts` (10 comments / 5 min per user)
 - [x] Show clear, user-friendly error messages in the UI when rate limits are hit (both on auth forms and post/comment forms)
 
-### Milestone 6: Continuous Integration (GitHub Actions)
+### Milestone 6: Continuous Integration (GitHub Actions) (Completed)
 
 - [x] Add `.github/workflows/ci.yml` triggered on pushes and Pull Requests targeting `main`
 - [x] Run `npm ci`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` using safe dummy build-time env vars
-- [ ] Push a deliberate type error on a branch to see CI fail, then fix it and see CI pass
-- [ ] Enable GitHub Branch Protection on `main` requiring the CI check to pass before merging
+- [x] Push a deliberate type error on a branch to see CI fail, then fix it and see CI pass
+- [x] Enable GitHub Branch Protection on `main` requiring the CI check to pass before merging
 
 ### Milestone 7: Database Isolation & Migrations (Neon + Drizzle)
 
