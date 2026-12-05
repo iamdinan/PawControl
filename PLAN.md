@@ -90,8 +90,8 @@
 
 ### Milestone 6: Continuous Integration (GitHub Actions)
 
-- [ ] Add `.github/workflows/ci.yml` triggered on pushes and Pull Requests targeting `main`
-- [ ] Run `npm ci`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` using safe dummy build-time env vars
+- [x] Add `.github/workflows/ci.yml` triggered on pushes and Pull Requests targeting `main`
+- [x] Run `npm ci`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` using safe dummy build-time env vars
 - [ ] Push a deliberate type error on a branch to see CI fail, then fix it and see CI pass
 - [ ] Enable GitHub Branch Protection on `main` requiring the CI check to pass before merging
 

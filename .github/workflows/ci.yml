@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    name: Type-check, lint, build
+    runs-on: ubuntu-latest
+
+    # Dummy values so `next build` can run without real secrets.
+    # Nothing here connects to a real service.
+    env:
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci_dummy
+      BETTER_AUTH_SECRET: ci-dummy-secret-not-used-in-production-000000
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT: https://ik.imagekit.io/ci-dummy
+      NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY: public_ci_dummy
+      IMAGEKIT_PRIVATE_KEY: private_ci_dummy
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Generates the global PageProps/LayoutProps types into .next/types,
+      # which a fresh checkout does not have yet.
+      - name: Generate route types
+        run: npx next typegen
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build

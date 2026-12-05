@@ -13,3 +13,8 @@ Tracks bugs encountered during development, their root cause, and the resolution
 - **Symptom:** `next build` failed on `/posts/new` with `Next.js encountered the unstable value new Date() in a Client Component`, and moving it to `useEffect` triggered `react-hooks/set-state-in-effect`.
 - **Cause:** Under `cacheComponents: true`, calling `new Date()` during initial render is flagged during prerendering, and React 19's ESLint rules disallow synchronous `setState` in `useEffect`.
 - **Resolution:** Initialized `lastSeenDate` to `""` in `components/new-pet-form.tsx` so the user explicitly selects the date via the required date input.
+
+## 3. `tsc --noEmit` failing on a clean checkout (`PageProps` / `LayoutProps` not found)
+- **Symptom:** Simulating CI on a fresh clone, `npx tsc --noEmit` failed with `Cannot find name 'PageProps'` / `'LayoutProps'` in `src/app/layout.tsx`, `src/app/page.tsx`, and `src/app/posts/[id]/page.tsx`.
+- **Cause:** These global helper types are generated into `.next/types` by `next dev`, `next build`, or `next typegen`. Locally they already existed; a fresh checkout has no `.next/` folder.
+- **Resolution:** Added an `npx next typegen` step before the type-check in `.github/workflows/ci.yml`.
