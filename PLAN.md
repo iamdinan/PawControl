@@ -1,6 +1,6 @@
 # PawFinder - Development Plan
 
-## Current Milestone: 5: Rate Limiting
+## Current Milestone: 6: Continuous Integration (GitHub Actions)
 
 ### Milestone 0: UI-Only Prototype (Completed)
 
@@ -88,19 +88,33 @@
   - `addComment` in `src/actions/posts.ts` (10 comments / 5 min per user)
 - [x] Show clear, user-friendly error messages in the UI when rate limits are hit (both on auth forms and post/comment forms)
 
-### Milestone 6: CI/CD & Production Deployment
+### Milestone 6: Continuous Integration (GitHub Actions)
 
-- [ ] **CI Workflow (GitHub Actions):**
-  - Add `.github/workflows/ci.yml` triggered on pushes and Pull Requests targeting `main`
-  - Run `npm ci`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` using safe dummy build-time env vars
-  - Enable GitHub Branch Protection on `main` requiring the CI check to pass before merging
-- [ ] **Database Isolation & Migrations (Neon + Drizzle):**
-  - Separate Neon into `main` (production) and `dev` (local/preview) database branches
-  - Transition from `drizzle-kit push` to versioned SQL migrations (`drizzle-kit generate` + `drizzle-kit migrate`) and commit the baseline `drizzle/` migration folder
-  - Add a `db:migrate` script to `package.json`
-- [ ] **CD & Hosting (Vercel):**
-  - Connect the GitHub repo to Vercel with automatic Preview deployments on PRs and Production deployments on `main`
-  - Configure scoped Production and Preview environment variables (`DATABASE_URL`, ImageKit keys, fresh `BETTER_AUTH_SECRET`, and live `BETTER_AUTH_URL`)
-  - Automate `drizzle-kit migrate` on Production deployments
-- [ ] **End-to-End Pipeline Verification:**
-  - Open a test PR from `dev` → `main`, verify CI passes and the Vercel Preview URL works, merge to `main`, and smoke-test sign-up, ImageKit upload, commenting, and rate limiting on the live production URL
+- [ ] Add `.github/workflows/ci.yml` triggered on pushes and Pull Requests targeting `main`
+- [ ] Run `npm ci`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` using safe dummy build-time env vars
+- [ ] Push a deliberate type error on a branch to see CI fail, then fix it and see CI pass
+- [ ] Enable GitHub Branch Protection on `main` requiring the CI check to pass before merging
+
+### Milestone 7: Database Isolation & Migrations (Neon + Drizzle)
+
+- [ ] Separate Neon into `main` (production) and `dev` (local/preview) database branches
+- [ ] Transition from `drizzle-kit push` to versioned SQL migrations (`drizzle-kit generate` + `drizzle-kit migrate`) and commit the baseline `drizzle/` migration folder
+- [ ] Add a `db:migrate` script to `package.json`
+
+### Milestone 8: Testing (Playwright)
+
+- [ ] Install `@playwright/test` (dev dependency) and Chromium (`npx playwright install chromium`)
+- [ ] Add `playwright.config.ts` using `webServer` to build and start the app, add a `test:e2e` script, and gitignore `playwright-report/` and `test-results/`
+- [ ] Move Zod schemas from `src/actions/posts.ts` into `src/lib/validation.ts` (a `"use server"` file can only export async functions, so the schemas cannot be imported by tests)
+- [ ] Write browser-less tests (`tests/validation.spec.ts`) for `createPostSchema` and `addCommentSchema` (valid post, invalid phone, future date, non-ImageKit image URL, empty comment)
+- [ ] Write one E2E test (`tests/e2e/create-post.spec.ts`): sign up → create a post → see it on the home page → add a comment
+  - Fake the ImageKit upload with `page.route()` so tests never hit the real ImageKit account
+  - Reuse one signed-in session (`storageState`) so tests do not trip the sign-up/post rate limits
+- [ ] Add a Playwright job to `ci.yml`: start a throwaway Postgres service container, run `npm run db:migrate`, install Chromium, run `npm run test:e2e`, and upload the HTML report as an artifact on failure
+
+### Milestone 9: Continuous Deployment & Production (Vercel)
+
+- [ ] Connect the GitHub repo to Vercel with automatic Preview deployments on PRs and Production deployments on `main`
+- [ ] Configure scoped Production and Preview environment variables (`DATABASE_URL`, ImageKit keys, fresh `BETTER_AUTH_SECRET`, and live `BETTER_AUTH_URL`)
+- [ ] Automate `drizzle-kit migrate` on Production deployments
+- [ ] **End-to-End Pipeline Verification:** Open a test PR from `dev` → `main`, verify CI (checks + Playwright) passes and the Vercel Preview URL works, merge to `main`, and smoke-test sign-up, ImageKit upload, commenting, and rate limiting on the live production URL
