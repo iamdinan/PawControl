@@ -43,3 +43,4 @@ Tracks major architectural and design choices made during development.
 
 1. **Dummy build-time env vars in `ci.yml`**: Gave CI fake `DATABASE_URL`, Better Auth, and ImageKit values instead of GitHub Secrets, since `next build` only needs the variables to exist and no page queries the database at build time. CI therefore holds no real credentials.
 2. **`next typegen` before `tsc`**: Generated route types explicitly so the standalone type-check runs on a clean checkout, keeping type errors reported as their own CI step before the slower build.
+3. **Ruleset on `main` with 0 required approvals and no bypass**: A PR and a green `Type-check, lint, build` check are required to merge, with no bypass actors. Approvals stay at `0` because GitHub does not allow approving your own PR on a solo project; the CI check is the gate.

@@ -32,6 +32,7 @@ Overview of PawFinder's current structure, rendering model, and data layer.
 - **Trigger:** Pushes and Pull Requests targeting `main`.
 - **Job (`checks`, Ubuntu, Node 24):** `npm ci` → `npx next typegen` → `npx tsc --noEmit` → `npm run lint` → `npm run build`.
 - **Env:** Dummy values for `DATABASE_URL`, Better Auth, and ImageKit vars; the build never connects to a real service.
+- **Branch protection (GitHub ruleset on `main`):** Changes must go through a PR, the `Type-check, lint, build` check must pass before merging, and deletions and force pushes are blocked.
 
 ## Database Model (`src/db/schema.ts`)
 
